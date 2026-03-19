@@ -1,0 +1,35 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Macetas.Buscador"
+             Title="Buscar Macetas">
+<ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+        <Label Text="Buscador de Inventario" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+
+        <SearchBar x:Name="BarraBusqueda" 
+                   Placeholder="Escribe el nombre de la maceta..." 
+                   TextChanged="OnBuscarTextChanged" 
+                   CancelButtonColor="Red" />
+
+        <BoxView HeightRequest="1" Color="LightGray" Margin="0,5" />
+
+        <Label Text="Resultados:" FontAttributes="Bold" FontSize="18"/>
+
+        <CollectionView x:Name="ResultadosLista">
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame Margin="0,5" Padding="15" BorderColor="LightGray" CornerRadius="8">
+                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#2B0B98"/>
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Precio, StringFormat='{0:C}'}" FontSize="18" FontAttributes="Bold" TextColor="Green"/>
+                            <Label Grid.Row="1" Grid.Column="0" Text="{Binding Stock, StringFormat='En stock: {0} unidades'}" FontSize="14" TextColor="Gray" Margin="0,5,0,0"/>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </VerticalStackLayout>
+ </ScrollView>
+</ContentPage>
