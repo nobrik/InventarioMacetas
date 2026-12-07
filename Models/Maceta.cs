@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
 using SQLite;
 
 namespace Macetas.Models
@@ -31,5 +27,7 @@ namespace Macetas.Models
 
         [Indexed]
         public decimal Precio { get; set; }
+
+        public string? ImagenPath { get; set; }
     }
 }

@@ -1,35 +1,92 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Macetas.Converters"
              x:Class="Macetas.Buscador"
              Title="Buscar Macetas">
-<ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="15">
 
-        <Label Text="Buscador de Inventario" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+    <ContentPage.Resources>
+        <local:StockColorConverter x:Key="ColorStock" />
+    </ContentPage.Resources>
 
-        <SearchBar x:Name="BarraBusqueda" 
-                   Placeholder="Escribe el nombre de la maceta..." 
-                   TextChanged="OnBuscarTextChanged" 
-                   CancelButtonColor="Red" />
+    <!-- 🟢 NUEVO: Grid raíz para poder empalmar capas -->
+    <Grid>
 
-        <BoxView HeightRequest="1" Color="LightGray" Margin="0,5" />
+        <!-- ======================================================== -->
+        <!-- CAPA 1: TU BUSCADOR NORMAL (Todo esto ya lo tenías)      -->
+        <!-- ======================================================== -->
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="15">
 
-        <Label Text="Resultados:" FontAttributes="Bold" FontSize="18"/>
+                <Label Text="Buscador de Inventario" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                <SearchBar x:Name="BarraBusqueda" Placeholder="Escribe el nombre de la maceta..." TextChanged="OnBuscarTextChanged" CancelButtonColor="Red" />
+                <BoxView HeightRequest="1" Color="LightGray" Margin="0,5" />
+                <Label Text="Resultados:" FontAttributes="Bold" FontSize="18"/>
 
-        <CollectionView x:Name="ResultadosLista">
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Margin="0,5" Padding="15" BorderColor="LightGray" CornerRadius="8">
-                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
-                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#2B0B98"/>
-                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding Precio, StringFormat='{0:C}'}" FontSize="18" FontAttributes="Bold" TextColor="Green"/>
-                            <Label Grid.Row="1" Grid.Column="0" Text="{Binding Stock, StringFormat='En stock: {0} unidades'}" FontSize="14" TextColor="Gray" Margin="0,5,0,0"/>
+                <CollectionView x:Name="ResultadosLista">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,5" Padding="15" Stroke="LightGray" StrokeShape="RoundRectangle 8" BackgroundColor="White">
+                                <Grid ColumnDefinitions="80, *, Auto, Auto, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="10">
+                                    <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Padding="0" Stroke="Transparent" StrokeShape="RoundRectangle 8" BackgroundColor="#F0F0F0">
+                                        <Image Source="{Binding ImagenPath}" Aspect="AspectFill" HeightRequest="80" WidthRequest="80"/>
+                                    </Border>
+                                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#2B0B98"/>
+                                    <Label Grid.Row="0" Grid.Column="2" Text="{Binding Precio, StringFormat='{0:C}'}" FontSize="18" FontAttributes="Bold" TextColor="Green"/>
+                                    <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Stock, StringFormat='En stock: {0} unidades'}" FontSize="14" FontAttributes="Bold" TextColor="{Binding Stock, Converter={StaticResource ColorStock}}" Margin="0,5,0,0"/>
+                                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" Text="✏️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center" Clicked="OnEditarMacetaClicked" CommandParameter="{Binding .}" />
+                                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Text="🗑️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center" Clicked="OnEliminarMacetaClicked" CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+
+        <!-- ======================================================== -->
+        <!-- CAPA 2: EL FORMULARIO FLOTANTE (Oculto al inicio)        -->
+        <!-- ======================================================== -->
+        <Grid x:Name="FondoOscuroFlotante" 
+              IsVisible="False" 
+              BackgroundColor="#99000000" >
+            <!-- #99000000 es negro con 60% de transparencia -->
+
+            <!-- Usamos un ScrollView interno por si el celular es pequeño y el teclado tapa los campos -->
+            <ScrollView VerticalOptions="Center">
+                <Border WidthRequest="340" 
+                        BackgroundColor="White" 
+                        Padding="25" 
+                        StrokeShape="RoundRectangle 15" 
+                        HorizontalOptions="Center">
+
+                    <VerticalStackLayout Spacing="15">
+
+                        <Label Text="Editar Maceta" FontSize="22" FontAttributes="Bold" TextColor="#2B0B98" HorizontalOptions="Center" />
+
+                        <Entry x:Name="EditNombreEntry" Placeholder="Nombre de la maceta" />
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
+                            <Entry Grid.Column="0" x:Name="EditStockEntry" Placeholder="Stock" Keyboard="Numeric" />
+                            <Entry Grid.Column="1" x:Name="EditPrecioEntry" Placeholder="Precio" Keyboard="Numeric" />
                         </Grid>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
 
-    </VerticalStackLayout>
- </ScrollView>
+                        <Picker x:Name="EditColorPicker" Title="Selecciona un color..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditDisenoPicker" Title="Selecciona un diseño..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditModeloPicker" Title="Selecciona un modelo..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditTamanoPicker" Title="Selecciona un tamaño..." ItemDisplayBinding="{Binding Nombre}" />
+
+                        <!-- Botones de Acción -->
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
+                            <Button Grid.Column="0" Text="Cancelar" BackgroundColor="Gray" TextColor="White" Clicked="OnCancelarEdicionClicked" />
+                            <Button Grid.Column="1" Text="Guardar" BackgroundColor="#2B0B98" TextColor="White" Clicked="OnGuardarEdicionClicked" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+        </Grid>
+
+    </Grid>
 </ContentPage>

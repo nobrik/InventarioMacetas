@@ -3,10 +3,16 @@ using Macetas.Data;
 
 namespace Macetas;
 
+using Microsoft.Maui.Storage; // 🟢 NUEVO: Necesario para FileSystem y MediaPicker
+using System.IO;              // 🟢 NUEVO: Necesario para manipular el archivo de la imagen
+
 public partial class MainPage : ContentPage
 {
     private DataBaseService _dbService;
     private Maceta _macetaEnEdicion = null;
+
+    // 🟢 NUEVO: Variable para guardar la ruta de la imagen temporalmente antes de guardar
+    private string _rutaImagenTemporal = null;
 
     public MainPage()
     {
@@ -14,14 +20,12 @@ public partial class MainPage : ContentPage
         _dbService = new DataBaseService();
     }
 
-    // Se ejecuta al entrar a la pantalla
     protected override async void OnAppearing()
     {
         base.OnAppearing();
         await CargarDatos();
     }
 
-    // Llena los menús desplegables y la lista de inventario
     private async Task CargarDatos()
     {
         ColorPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Colores>();
@@ -29,14 +33,46 @@ public partial class MainPage : ContentPage
         ModeloPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Modelos>();
         TamanoPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Tamaño>();
 
-        // Cargamos las macetas guardadas
         MacetasLista.ItemsSource = await _dbService.ObtenerTodosAsync<Maceta>();
+    }
+
+    // ======================================================================
+    // 🟢 NUEVO: EVENTO PARA SELECCIONAR IMAGEN DESDE LA GALERÍA
+    // ======================================================================
+    private async void OnSeleccionarImagenClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var foto = await MediaPicker.Default.PickPhotoAsync();
+
+            if (foto != null)
+            {
+                // 1. Generamos un nombre único para que no haya conflictos en Windows
+                string extension = Path.GetExtension(foto.FileName);
+                string nombreUnico = $"maceta_{Guid.NewGuid()}{extension}";
+
+                string rutaLocal = Path.Combine(FileSystem.AppDataDirectory, nombreUnico);
+
+                // 2. Copiamos el archivo
+                using Stream sourceStream = await foto.OpenReadAsync();
+                using FileStream localFileStream = File.OpenWrite(rutaLocal);
+                await sourceStream.CopyToAsync(localFileStream);
+
+                _rutaImagenTemporal = rutaLocal;
+
+                // 3. Forzamos a la UI a mostrar la imagen
+                ImagenPrevia.Source = ImageSource.FromFile(rutaLocal);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"No se pudo cargar la imagen: {ex.Message}", "OK");
+        }
     }
 
     // Evento al presionar "Guardar Maceta"
     private async void OnGuardarMacetaClicked(object sender, EventArgs e)
     {
-        // 1. Validar que no falten textos ni selecciones
         if (string.IsNullOrWhiteSpace(NombreEntry.Text) ||
             string.IsNullOrWhiteSpace(StockEntry.Text) ||
             string.IsNullOrWhiteSpace(PrecioEntry.Text) ||
@@ -49,7 +85,6 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        // 2. Validar que Stock y Precio sean números correctos
         if (!int.TryParse(StockEntry.Text, out int stockValido))
         {
             await DisplayAlert("Error", "El Stock debe ser un número entero válido.", "OK");
@@ -62,42 +97,33 @@ public partial class MainPage : ContentPage
             return;
         }
 
-        // 3. Extraer los objetos seleccionados de los Pickers
         var colorSel = (Colores)ColorPicker.SelectedItem;
         var disenoSel = (Diseño)DisenoPicker.SelectedItem;
         var modeloSel = (Modelos)ModeloPicker.SelectedItem;
         var tamanoSel = (Tamaño)TamanoPicker.SelectedItem;
 
-        // ======================================================================
-        // 🛡️ BARRERA ANTI-DUPLICADOS
-        // ======================================================================
         var macetasActuales = await _dbService.ObtenerTodosAsync<Maceta>();
         bool nombreDuplicado = false;
 
         if (_macetaEnEdicion == null)
         {
-            // MODO CREAR: Buscamos si ALGUNA maceta tiene el mismo nombre
             nombreDuplicado = macetasActuales.Any(m => m.Nombre.Equals(NombreEntry.Text, StringComparison.OrdinalIgnoreCase));
         }
         else
         {
-            // MODO EDITAR: Buscamos si otra maceta (que NO sea la que estoy editando) tiene ese nombre
             nombreDuplicado = macetasActuales.Any(m =>
                 m.Nombre.Equals(NombreEntry.Text, StringComparison.OrdinalIgnoreCase) &&
-                m.Id_Maceta != _macetaEnEdicion.Id_Maceta); // Asegúrate de que tu modelo Maceta use "Id" como llave primaria
+                m.Id_Maceta != _macetaEnEdicion.Id_Maceta);
         }
 
         if (nombreDuplicado)
         {
             await DisplayAlert("Nombre Repetido", "Ya tienes una maceta registrada con ese mismo nombre. Intenta con uno distinto.", "Entendido");
-            return; // Detiene el guardado
+            return;
         }
-        // ======================================================================
 
-        // 4. MODO CREAR O ACTUALIZAR
         if (_macetaEnEdicion == null)
         {
-            // MODO CREAR: No estábamos editando nada, así que hacemos un objeto nuevo
             var nuevaMaceta = new Maceta
             {
                 Nombre = NombreEntry.Text,
@@ -106,16 +132,15 @@ public partial class MainPage : ContentPage
                 Colores = colorSel.Id_Colores,
                 Diseño = disenoSel.Id_Diseño,
                 Modelos = modeloSel.Id_Modelos,
-                Tamaños = tamanoSel.Id_Tamaño
+                Tamaños = tamanoSel.Id_Tamaño,
+                ImagenPath = _rutaImagenTemporal // 🟢 NUEVO: Guardamos la ruta en la base de datos
             };
 
-            // AQUÍ usamos Agregar
             await _dbService.AgregarItemAsync(nuevaMaceta);
             await DisplayAlert("¡Éxito!", "Maceta agregada al inventario.", "OK");
         }
         else
         {
-            // MODO ACTUALIZAR: Tomamos el objeto que ya existía y le cambiamos los valores
             _macetaEnEdicion.Nombre = NombreEntry.Text;
             _macetaEnEdicion.Stock = stockValido;
             _macetaEnEdicion.Precio = precioValido;
@@ -123,12 +148,11 @@ public partial class MainPage : ContentPage
             _macetaEnEdicion.Diseño = disenoSel.Id_Diseño;
             _macetaEnEdicion.Modelos = modeloSel.Id_Modelos;
             _macetaEnEdicion.Tamaños = tamanoSel.Id_Tamaño;
+            _macetaEnEdicion.ImagenPath = _rutaImagenTemporal; // 🟢 NUEVO: Actualizamos la ruta
 
-            // AQUÍ usamos Actualizar (SQLite usa el ID interno para reemplazar el viejo)
             await _dbService.ActualizarItemAsync(_macetaEnEdicion);
             await DisplayAlert("¡Éxito!", "Maceta actualizada correctamente.", "OK");
 
-            // Soltamos la maceta de la memoria y regresamos el botón a la normalidad
             _macetaEnEdicion = null;
             BtnGuardar.Text = "Guardar Maceta";
         }
@@ -137,18 +161,19 @@ public partial class MainPage : ContentPage
         NombreEntry.Text = string.Empty;
         StockEntry.Text = string.Empty;
         PrecioEntry.Text = string.Empty;
-
         ColorPicker.SelectedItem = null;
         DisenoPicker.SelectedItem = null;
         ModeloPicker.SelectedItem = null;
         TamanoPicker.SelectedItem = null;
 
+        // 🟢 NUEVO: Limpiamos la imagen y la variable
+        _rutaImagenTemporal = null;
+        ImagenPrevia.Source = null;
+
         // 6. Refrescar la lista inferior
         await CargarDatos();
     }
 
-
-    // --- EVENTO PARA BORRAR ---
     private async void OnEliminarMacetaClicked(object sender, EventArgs e)
     {
         var boton = sender as Button;
@@ -157,23 +182,25 @@ public partial class MainPage : ContentPage
         bool confirmacion = await DisplayAlert("Confirmar", $"¿Seguro que deseas eliminar la maceta '{macetaSeleccionada.Nombre}'?", "Sí, borrar", "Cancelar");
         if (!confirmacion) return;
 
+        // 🟢 OPCIONAL (Pero recomendado): Si eliminas la maceta, podrías eliminar también el archivo físico para no llenar la memoria del teléfono.
+        if (!string.IsNullOrEmpty(macetaSeleccionada.ImagenPath) && File.Exists(macetaSeleccionada.ImagenPath))
+        {
+            File.Delete(macetaSeleccionada.ImagenPath);
+        }
+
         await _dbService.BorrarItemAsync(macetaSeleccionada);
-        await CargarDatos(); // Recargamos la lista
+        await CargarDatos();
     }
 
-
-    // --- EVENTO PARA EDITAR (Sube los datos al formulario) ---
     private void OnEditarMacetaClicked(object sender, EventArgs e)
     {
         var boton = sender as Button;
         _macetaEnEdicion = boton.CommandParameter as Maceta;
 
-        // 1. Llenamos los textos
         NombreEntry.Text = _macetaEnEdicion.Nombre;
         StockEntry.Text = _macetaEnEdicion.Stock.ToString();
         PrecioEntry.Text = _macetaEnEdicion.Precio.ToString();
 
-        // 2. Buscamos en los Pickers el elemento que coincida con el ID guardado
         var colores = ColorPicker.ItemsSource as IEnumerable<Colores>;
         ColorPicker.SelectedItem = colores?.FirstOrDefault(c => c.Id_Colores == _macetaEnEdicion.Colores);
 
@@ -186,7 +213,17 @@ public partial class MainPage : ContentPage
         var tamanos = TamanoPicker.ItemsSource as IEnumerable<Tamaño>;
         TamanoPicker.SelectedItem = tamanos?.FirstOrDefault(t => t.Id_Tamaño == _macetaEnEdicion.Tamaños);
 
-        // 3. Cambiamos el texto del botón principal
+        // 🟢 NUEVO: Cargamos la imagen guardada al editar
+        _rutaImagenTemporal = _macetaEnEdicion.ImagenPath;
+        if (!string.IsNullOrEmpty(_rutaImagenTemporal) && File.Exists(_rutaImagenTemporal))
+        {
+            ImagenPrevia.Source = ImageSource.FromFile(_rutaImagenTemporal);
+        }
+        else
+        {
+            ImagenPrevia.Source = null; // O pon una imagen por defecto aquí
+        }
+
         BtnGuardar.Text = "Actualizar Maceta";
     }
 }
