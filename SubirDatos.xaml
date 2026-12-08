@@ -28,20 +28,31 @@
 
             <VerticalStackLayout Spacing="6"
                                  HorizontalOptions="Center">
-                <Label Text="Ningún archivo seleccionado"
+                <Label x:Name="EstadoLabel"
+                       Text="Ningún archivo seleccionado"
                        FontSize="14"
                        FontAttributes="Italic"
                        HorizontalOptions="Center" />
-                <Label Text="Formato esperado: arreglo de objetos JSON"
+                <Label x:Name="DetalleLabel"
+                       Text="Formato esperado: arreglo de objetos JSON"
                        FontSize="12"
                        TextColor="#888888"
-                       HorizontalOptions="Center" />
+                       HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Border>
 
-        <Button Text="Seleccionar archivo JSON"
+        <Button x:Name="SeleccionarBtn"
+                Text="Seleccionar archivo JSON"
                 HeightRequest="48"
-                CornerRadius="10" />
+                CornerRadius="10"
+                Clicked="OnSeleccionarArchivoClicked" />
+
+        <Button x:Name="ImportarBtn"
+        Text="Importar a inventario"
+        HeightRequest="48"
+        CornerRadius="10"
+        IsEnabled="False"
+        Clicked="OnImportarClicked" />
 
     </VerticalStackLayout>
 

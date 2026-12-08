@@ -14,7 +14,7 @@ namespace Macetas.Data
 
         public async Task Init()
         {
-            if(_conexion != null) 
+            if (_conexion != null)
             {
                 return;
             }
@@ -60,8 +60,13 @@ namespace Macetas.Data
             return await _conexion.DeleteAsync(item);
         }
 
+
+        public async Task EjecutarTransaccionAsync(Action<SQLiteConnection> accion)
+        {
+            await Init();
+            await _conexion.RunInTransactionAsync(accion);
+        }
+
+
     }
-
-
-
 }
