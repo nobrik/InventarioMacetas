@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Macetas.SubirDatos"
+             Title="Importar catálogo">
+
+    <VerticalStackLayout Padding="24"
+                         Spacing="20"
+                         VerticalOptions="Center">
+
+        <Label Text="Cargar catálogo base (.json)"
+               FontSize="22"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <Label Text="Selecciona un archivo JSON con las macetas iniciales para precargar el catálogo."
+               FontSize="14"
+               TextColor="#666666"
+               HorizontalTextAlignment="Center" />
+
+        <Border Padding="16"
+                Stroke="#CCCCCC"
+                StrokeThickness="1"
+                BackgroundColor="#F9F9F9">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+
+            <VerticalStackLayout Spacing="6"
+                                 HorizontalOptions="Center">
+                <Label x:Name="EstadoLabel"
+                       Text="Ningún archivo seleccionado"
+                       FontSize="14"
+                       FontAttributes="Italic"
+                       HorizontalOptions="Center" />
+                <Label x:Name="DetalleLabel"
+                       Text="Formato esperado: arreglo de objetos JSON"
+                       FontSize="12"
+                       TextColor="#888888"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Button x:Name="SeleccionarBtn"
+                Text="Seleccionar archivo JSON"
+                HeightRequest="48"
+                CornerRadius="10"
+                Clicked="OnSeleccionarArchivoClicked" />
+
+        <Button x:Name="ImportarBtn"
+        Text="Importar a inventario"
+        HeightRequest="48"
+        CornerRadius="10"
+        IsEnabled="False"
+        Clicked="OnImportarClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

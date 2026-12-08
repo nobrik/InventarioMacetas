@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Macetas.Data;
+using Macetas.Services;
+using Microsoft.Extensions.Logging;
 
 namespace Macetas
 {
@@ -15,8 +17,11 @@ namespace Macetas
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddTransient<MacetaImportService>();
+            builder.Services.AddTransient<SubirDatos>();
+            builder.Services.AddTransient<DataBaseService>();
 #if DEBUG
-    		builder.Logging.AddDebug();
+            builder.Logging.AddDebug();
 #endif
 
             return builder.Build();

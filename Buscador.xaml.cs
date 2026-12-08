@@ -10,7 +10,6 @@ public partial class Buscador : ContentPage
     private DataBaseService _dbService;
     private List<Maceta> _todasLasMacetas;
 
-    // 🟢 NUEVO: Variable para saber qué maceta se está editando
     private Maceta _macetaEnEdicion = null;
 
     public Buscador()
@@ -24,13 +23,11 @@ public partial class Buscador : ContentPage
     {
         base.OnAppearing();
 
-        // 🟢 NUEVO: Cargamos los elementos de los menús desplegables para el formulario flotante
         await CargarListasPickers();
 
         await RecargarDatos();
     }
 
-    // 🟢 NUEVO: Método para llenar los Pickers del formulario flotante
     private async Task CargarListasPickers()
     {
         EditColorPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Colores>();
@@ -73,9 +70,6 @@ public partial class Buscador : ContentPage
         }
     }
 
-    // ======================================================================
-    // 🟢 EDITAR MACETA (Mostrar formulario con datos)
-    // ======================================================================
     private void OnEditarMacetaClicked(object sender, EventArgs e)
     {
         var boton = sender as Button;
@@ -83,12 +77,10 @@ public partial class Buscador : ContentPage
 
         if (_macetaEnEdicion == null) return;
 
-        // 1. Llenamos los textos con la info de la maceta seleccionada
         EditNombreEntry.Text = _macetaEnEdicion.Nombre;
         EditStockEntry.Text = _macetaEnEdicion.Stock.ToString();
         EditPrecioEntry.Text = _macetaEnEdicion.Precio.ToString();
 
-        // 2. Buscamos y seleccionamos el elemento correcto en los Pickers
         var colores = EditColorPicker.ItemsSource as IEnumerable<Colores>;
         EditColorPicker.SelectedItem = colores?.FirstOrDefault(c => c.Id_Colores == _macetaEnEdicion.Colores);
 
@@ -101,16 +93,11 @@ public partial class Buscador : ContentPage
         var tamanos = EditTamanoPicker.ItemsSource as IEnumerable<Tamaño>;
         EditTamanoPicker.SelectedItem = tamanos?.FirstOrDefault(t => t.Id_Tamaño == _macetaEnEdicion.Tamaños);
 
-        // 3. Mostramos la ventana flotante
         FondoOscuroFlotante.IsVisible = true;
     }
 
-    // ======================================================================
-    // 🟢 GUARDAR EDICIÓN
-    // ======================================================================
     private async void OnGuardarEdicionClicked(object sender, EventArgs e)
     {
-        // 1. Validar campos vacíos
         if (string.IsNullOrWhiteSpace(EditNombreEntry.Text) ||
             string.IsNullOrWhiteSpace(EditStockEntry.Text) ||
             string.IsNullOrWhiteSpace(EditPrecioEntry.Text) ||
@@ -123,7 +110,6 @@ public partial class Buscador : ContentPage
             return;
         }
 
-        // 2. Validar números
         if (!int.TryParse(EditStockEntry.Text, out int stockValido))
         {
             await DisplayAlert("Error", "El Stock debe ser un número entero.", "OK");
@@ -135,7 +121,6 @@ public partial class Buscador : ContentPage
             return;
         }
 
-        // 3. Barrera Anti-Duplicados (Verifica que no exista otra maceta diferente con este mismo nombre nuevo)
         bool nombreDuplicado = _todasLasMacetas.Any(m =>
             m.Nombre.Equals(EditNombreEntry.Text, StringComparison.OrdinalIgnoreCase) &&
             m.Id_Maceta != _macetaEnEdicion.Id_Maceta);
@@ -146,7 +131,6 @@ public partial class Buscador : ContentPage
             return;
         }
 
-        // 4. Actualizamos nuestro objeto en memoria
         var colorSel = (Colores)EditColorPicker.SelectedItem;
         var disenoSel = (Diseño)EditDisenoPicker.SelectedItem;
         var modeloSel = (Modelos)EditModeloPicker.SelectedItem;
@@ -160,10 +144,8 @@ public partial class Buscador : ContentPage
         _macetaEnEdicion.Modelos = modeloSel.Id_Modelos;
         _macetaEnEdicion.Tamaños = tamanoSel.Id_Tamaño;
 
-        // 5. Guardamos en Base de Datos
         await _dbService.ActualizarItemAsync(_macetaEnEdicion);
 
-        // 6. Ocultamos la ventana, limpiamos variable y recargamos
         _macetaEnEdicion = null;
         FondoOscuroFlotante.IsVisible = false;
 
@@ -171,9 +153,6 @@ public partial class Buscador : ContentPage
         await DisplayAlert("Éxito", "Maceta actualizada.", "OK");
     }
 
-    // ======================================================================
-    // 🟢 CANCELAR EDICIÓN
-    // ======================================================================
     private void OnCancelarEdicionClicked(object sender, EventArgs e)
     {
         _macetaEnEdicion = null;

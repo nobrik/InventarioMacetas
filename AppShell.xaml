@@ -30,6 +30,13 @@
         Route="Buscador" />
         </Tab>
 
+        <Tab Title="Subir Datos">
+            <ShellContent
+       Title="Subir Datos"
+       ContentTemplate="{DataTemplate local:SubirDatos}"
+       Route="Subir Datos" />
+        </Tab>
+
     </TabBar>
 
 </Shell>

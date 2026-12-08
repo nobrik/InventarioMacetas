@@ -8,12 +8,7 @@
         <local:StockColorConverter x:Key="ColorStock" />
     </ContentPage.Resources>
 
-    <!-- 🟢 NUEVO: Grid raíz para poder empalmar capas -->
     <Grid>
-
-        <!-- ======================================================== -->
-        <!-- CAPA 1: TU BUSCADOR NORMAL (Todo esto ya lo tenías)      -->
-        <!-- ======================================================== -->
         <ScrollView>
             <VerticalStackLayout Padding="20" Spacing="15">
 
@@ -45,15 +40,10 @@
         </ScrollView>
 
 
-        <!-- ======================================================== -->
-        <!-- CAPA 2: EL FORMULARIO FLOTANTE (Oculto al inicio)        -->
-        <!-- ======================================================== -->
         <Grid x:Name="FondoOscuroFlotante" 
               IsVisible="False" 
               BackgroundColor="#99000000" >
-            <!-- #99000000 es negro con 60% de transparencia -->
 
-            <!-- Usamos un ScrollView interno por si el celular es pequeño y el teclado tapa los campos -->
             <ScrollView VerticalOptions="Center">
                 <Border WidthRequest="340" 
                         BackgroundColor="White" 
@@ -77,7 +67,6 @@
                         <Picker x:Name="EditModeloPicker" Title="Selecciona un modelo..." ItemDisplayBinding="{Binding Nombre}" />
                         <Picker x:Name="EditTamanoPicker" Title="Selecciona un tamaño..." ItemDisplayBinding="{Binding Nombre}" />
 
-                        <!-- Botones de Acción -->
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
                             <Button Grid.Column="0" Text="Cancelar" BackgroundColor="Gray" TextColor="White" Clicked="OnCancelarEdicionClicked" />
                             <Button Grid.Column="1" Text="Guardar" BackgroundColor="#2B0B98" TextColor="White" Clicked="OnGuardarEdicionClicked" />

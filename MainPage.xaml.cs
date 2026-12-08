@@ -3,15 +3,12 @@ using Macetas.Data;
 
 namespace Macetas;
 
-using Microsoft.Maui.Storage; // 🟢 NUEVO: Necesario para FileSystem y MediaPicker
-using System.IO;              // 🟢 NUEVO: Necesario para manipular el archivo de la imagen
 
 public partial class MainPage : ContentPage
 {
     private DataBaseService _dbService;
     private Maceta _macetaEnEdicion = null;
 
-    // 🟢 NUEVO: Variable para guardar la ruta de la imagen temporalmente antes de guardar
     private string _rutaImagenTemporal = null;
 
     public MainPage()
@@ -36,9 +33,6 @@ public partial class MainPage : ContentPage
         MacetasLista.ItemsSource = await _dbService.ObtenerTodosAsync<Maceta>();
     }
 
-    // ======================================================================
-    // 🟢 NUEVO: EVENTO PARA SELECCIONAR IMAGEN DESDE LA GALERÍA
-    // ======================================================================
     private async void OnSeleccionarImagenClicked(object sender, EventArgs e)
     {
         try
@@ -47,20 +41,17 @@ public partial class MainPage : ContentPage
 
             if (foto != null)
             {
-                // 1. Generamos un nombre único para que no haya conflictos en Windows
                 string extension = Path.GetExtension(foto.FileName);
                 string nombreUnico = $"maceta_{Guid.NewGuid()}{extension}";
 
                 string rutaLocal = Path.Combine(FileSystem.AppDataDirectory, nombreUnico);
 
-                // 2. Copiamos el archivo
                 using Stream sourceStream = await foto.OpenReadAsync();
                 using FileStream localFileStream = File.OpenWrite(rutaLocal);
                 await sourceStream.CopyToAsync(localFileStream);
 
                 _rutaImagenTemporal = rutaLocal;
 
-                // 3. Forzamos a la UI a mostrar la imagen
                 ImagenPrevia.Source = ImageSource.FromFile(rutaLocal);
             }
         }
@@ -70,7 +61,6 @@ public partial class MainPage : ContentPage
         }
     }
 
-    // Evento al presionar "Guardar Maceta"
     private async void OnGuardarMacetaClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(NombreEntry.Text) ||
@@ -133,7 +123,7 @@ public partial class MainPage : ContentPage
                 Diseño = disenoSel.Id_Diseño,
                 Modelos = modeloSel.Id_Modelos,
                 Tamaños = tamanoSel.Id_Tamaño,
-                ImagenPath = _rutaImagenTemporal // 🟢 NUEVO: Guardamos la ruta en la base de datos
+                ImagenPath = _rutaImagenTemporal 
             };
 
             await _dbService.AgregarItemAsync(nuevaMaceta);
@@ -148,7 +138,7 @@ public partial class MainPage : ContentPage
             _macetaEnEdicion.Diseño = disenoSel.Id_Diseño;
             _macetaEnEdicion.Modelos = modeloSel.Id_Modelos;
             _macetaEnEdicion.Tamaños = tamanoSel.Id_Tamaño;
-            _macetaEnEdicion.ImagenPath = _rutaImagenTemporal; // 🟢 NUEVO: Actualizamos la ruta
+            _macetaEnEdicion.ImagenPath = _rutaImagenTemporal;
 
             await _dbService.ActualizarItemAsync(_macetaEnEdicion);
             await DisplayAlert("¡Éxito!", "Maceta actualizada correctamente.", "OK");
@@ -157,7 +147,6 @@ public partial class MainPage : ContentPage
             BtnGuardar.Text = "Guardar Maceta";
         }
 
-        // 5. Limpiar el formulario
         NombreEntry.Text = string.Empty;
         StockEntry.Text = string.Empty;
         PrecioEntry.Text = string.Empty;
@@ -166,11 +155,9 @@ public partial class MainPage : ContentPage
         ModeloPicker.SelectedItem = null;
         TamanoPicker.SelectedItem = null;
 
-        // 🟢 NUEVO: Limpiamos la imagen y la variable
         _rutaImagenTemporal = null;
         ImagenPrevia.Source = null;
 
-        // 6. Refrescar la lista inferior
         await CargarDatos();
     }
 
@@ -182,7 +169,6 @@ public partial class MainPage : ContentPage
         bool confirmacion = await DisplayAlert("Confirmar", $"¿Seguro que deseas eliminar la maceta '{macetaSeleccionada.Nombre}'?", "Sí, borrar", "Cancelar");
         if (!confirmacion) return;
 
-        // 🟢 OPCIONAL (Pero recomendado): Si eliminas la maceta, podrías eliminar también el archivo físico para no llenar la memoria del teléfono.
         if (!string.IsNullOrEmpty(macetaSeleccionada.ImagenPath) && File.Exists(macetaSeleccionada.ImagenPath))
         {
             File.Delete(macetaSeleccionada.ImagenPath);
@@ -213,7 +199,6 @@ public partial class MainPage : ContentPage
         var tamanos = TamanoPicker.ItemsSource as IEnumerable<Tamaño>;
         TamanoPicker.SelectedItem = tamanos?.FirstOrDefault(t => t.Id_Tamaño == _macetaEnEdicion.Tamaños);
 
-        // 🟢 NUEVO: Cargamos la imagen guardada al editar
         _rutaImagenTemporal = _macetaEnEdicion.ImagenPath;
         if (!string.IsNullOrEmpty(_rutaImagenTemporal) && File.Exists(_rutaImagenTemporal))
         {
@@ -221,7 +206,7 @@ public partial class MainPage : ContentPage
         }
         else
         {
-            ImagenPrevia.Source = null; // O pon una imagen por defecto aquí
+            ImagenPrevia.Source = null; 
         }
 
         BtnGuardar.Text = "Actualizar Maceta";
