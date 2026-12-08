@@ -9,51 +9,144 @@
     </ContentPage.Resources>
 
     <Grid>
-        <ScrollView>
-            <VerticalStackLayout Padding="20" Spacing="15">
+        <!-- Evitamos ScrollView envolviendo CollectionView para mantener scroll fluido y reciclaje -->
+        <Grid RowDefinitions="Auto, *" Padding="20,12,20,0" RowSpacing="10">
 
-                <Label Text="Buscador de Inventario" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
-                <SearchBar x:Name="BarraBusqueda" Placeholder="Escribe el nombre de la maceta..." TextChanged="OnBuscarTextChanged" CancelButtonColor="Red" />
-                <BoxView HeightRequest="1" Color="LightGray" Margin="0,5" />
-                <Label Text="Resultados:" FontAttributes="Bold" FontSize="18"/>
+            <!-- Cabecera compacta -->
+            <VerticalStackLayout Grid.Row="0" Spacing="8">
+                <Label Text="Buscador de Inventario"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
 
-                <CollectionView x:Name="ResultadosLista">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate>
-                            <Border Margin="0,5" Padding="15" Stroke="LightGray" StrokeShape="RoundRectangle 8" BackgroundColor="White">
-                                <Grid ColumnDefinitions="80, *, Auto, Auto, Auto" RowDefinitions="Auto, Auto" ColumnSpacing="10">
-                                    <Border Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Padding="0" Stroke="Transparent" StrokeShape="RoundRectangle 8" BackgroundColor="#F0F0F0">
-                                        <Image Source="{Binding ImagenPath}" Aspect="AspectFill" HeightRequest="80" WidthRequest="80"/>
-                                    </Border>
-                                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#2B0B98"/>
-                                    <Label Grid.Row="0" Grid.Column="2" Text="{Binding Precio, StringFormat='{0:C}'}" FontSize="18" FontAttributes="Bold" TextColor="Green"/>
-                                    <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Stock, StringFormat='En stock: {0} unidades'}" FontSize="14" FontAttributes="Bold" TextColor="{Binding Stock, Converter={StaticResource ColorStock}}" Margin="0,5,0,0"/>
-                                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="3" Text="✏️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center" Clicked="OnEditarMacetaClicked" CommandParameter="{Binding .}" />
-                                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="4" Text="🗑️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center" Clicked="OnEliminarMacetaClicked" CommandParameter="{Binding .}" />
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
+                <SearchBar x:Name="BarraBusqueda"
+                           Placeholder="Escribe el nombre de la maceta..."
+                           TextChanged="OnBuscarTextChanged"
+                           CancelButtonColor="Red" />
 
+                <BoxView HeightRequest="1" Color="LightGray" Margin="0,2" />
+
+                <Label Text="Resultados:" FontAttributes="Bold" FontSize="16" />
             </VerticalStackLayout>
-        </ScrollView>
 
+            <!-- Lista de resultados -->
+            <CollectionView Grid.Row="1"
+                            x:Name="ResultadosLista"
+                            Margin="0,0,0,12">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5"
+                                Padding="12"
+                                Stroke="#E0E0E0"
+                                StrokeShape="RoundRectangle 10"
+                                BackgroundColor="White">
 
-        <Grid x:Name="FondoOscuroFlotante" 
-              IsVisible="False" 
-              BackgroundColor="#99000000" >
+                            <!-- Fila 0: Nombre completo (hasta 2 líneas)
+                                 Fila 1: Foto | Precio + Stock | Botones Editar / Eliminar -->
+                            <Grid RowDefinitions="Auto, Auto"
+                                  ColumnDefinitions="68, *, Auto, Auto"
+                                  RowSpacing="8"
+                                  ColumnSpacing="10">
+
+                                <!-- Título a ancho completo -->
+                                <Label Grid.Row="0"
+                                       Grid.Column="0"
+                                       Grid.ColumnSpan="4"
+                                       Text="{Binding Nombre}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#2B0B98"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation" />
+
+                                <!-- Miniatura compacta -->
+                                <Border Grid.Row="1"
+                                        Grid.Column="0"
+                                        Padding="0"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 8"
+                                        BackgroundColor="#F0F0F0"
+                                        HeightRequest="68"
+                                        WidthRequest="68"
+                                        VerticalOptions="Center">
+                                    <Image Source="{Binding ImagenPath}"
+                                           Aspect="AspectFill"
+                                           HeightRequest="68"
+                                           WidthRequest="68" />
+                                </Border>
+
+                                <!-- Precio y Stock -->
+                                <VerticalStackLayout Grid.Row="1"
+                                                     Grid.Column="1"
+                                                     VerticalOptions="Center"
+                                                     Spacing="3">
+                                    <Label Text="{Binding Precio, StringFormat='{0:C}'}"
+                                           FontSize="17"
+                                           FontAttributes="Bold"
+                                           TextColor="Green"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+
+                                    <Label Text="{Binding Stock, StringFormat='Stock: {0} uds.'}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding Stock, Converter={StaticResource ColorStock}}"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+
+                                <!-- Botón Editar -->
+                                <Button Grid.Row="1"
+                                        Grid.Column="2"
+                                        Text="✏️"
+                                        BackgroundColor="Transparent"
+                                        FontSize="18"
+                                        Padding="4"
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        VerticalOptions="Center"
+                                        Clicked="OnEditarMacetaClicked"
+                                        CommandParameter="{Binding .}" />
+
+                                <!-- Botón Eliminar -->
+                                <Button Grid.Row="1"
+                                        Grid.Column="3"
+                                        Text="🗑️"
+                                        BackgroundColor="Transparent"
+                                        FontSize="18"
+                                        Padding="4"
+                                        WidthRequest="38"
+                                        HeightRequest="38"
+                                        VerticalOptions="Center"
+                                        Clicked="OnEliminarMacetaClicked"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
+
+        <!-- Modal flotante de edición (sin cambios en su estructura) -->
+        <Grid x:Name="FondoOscuroFlotante"
+              IsVisible="False"
+              BackgroundColor="#99000000">
 
             <ScrollView VerticalOptions="Center">
-                <Border WidthRequest="340" 
-                        BackgroundColor="White" 
-                        Padding="25" 
-                        StrokeShape="RoundRectangle 15" 
+                <Border WidthRequest="340"
+                        BackgroundColor="White"
+                        Padding="25"
+                        StrokeShape="RoundRectangle 15"
                         HorizontalOptions="Center">
 
                     <VerticalStackLayout Spacing="15">
 
-                        <Label Text="Editar Maceta" FontSize="22" FontAttributes="Bold" TextColor="#2B0B98" HorizontalOptions="Center" />
+                        <Label Text="Editar Maceta"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               TextColor="#2B0B98"
+                               HorizontalOptions="Center" />
 
                         <Entry x:Name="EditNombreEntry" Placeholder="Nombre de la maceta" />
 
