@@ -1,9 +1,5 @@
-using Macetas.Data;
-using Macetas.Models;
 using Macetas.ModelsDTO;
 using Macetas.Services;
-using SQLite;
-using System.Text.Json;
 
 namespace Macetas;
 
