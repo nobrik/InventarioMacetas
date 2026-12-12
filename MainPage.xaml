@@ -8,7 +8,7 @@
 
             <Label Text="Crear Nueva Maceta" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
 
-            <Label Text="Información Básica:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98"/>
+            <Label Text="Información Básica:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98" />
 
             <Entry x:Name="NombreEntry" Placeholder="Nombre de la maceta (Ej. Maceta Clásica)..." />
 
@@ -19,85 +19,48 @@
 
             <BoxView HeightRequest="1" Color="LightGray" Margin="0,5" />
 
-            <!-- 🟢 NUEVO: SECCIÓN PARA LA IMAGEN EN EL FORMULARIO -->
-            <Label Text="Imagen de la Maceta:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98"/>
+            <Label Text="Imagen de la Maceta:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98" />
             <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
 
-                <!-- Aquí se muestra la vista previa de la foto seleccionada -->
-                <Frame CornerRadius="10" Padding="0" IsClippedToBounds="True" BorderColor="LightGray" BackgroundColor="#F9F9F9" HasShadow="False">
-                    <Image x:Name="ImagenPrevia" WidthRequest="100" HeightRequest="100" Aspect="AspectFill" />
-                </Frame>
+                <Border Padding="0"
+                    Stroke="LightGray"
+                    StrokeThickness="1"
+                    BackgroundColor="#F9F9F9"
+                    StrokeShape="RoundRectangle 10">
+                        <Image x:Name="ImagenPrevia"
+                    WidthRequest="100"
+                    HeightRequest="100"
+                    Aspect="AspectFill" />
+                </Border>
 
-                <Button Text="📷 Elegir Foto" 
-                        Clicked="OnSeleccionarImagenClicked" 
-                        VerticalOptions="Center" 
-                        BackgroundColor="#6D597A" 
+                <Button Text="📷 Elegir Foto"
+                        Clicked="OnSeleccionarImagenClicked"
+                        VerticalOptions="Center"
+                        BackgroundColor="#6D597A"
                         TextColor="White" />
             </HorizontalStackLayout>
-            <!-- =================================================== -->
 
-            <Label Text="Características:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98" Margin="0,10,0,0"/>
+            <Label Text="Características:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98" Margin="0,10,0,0" />
 
-            <Label Text="Color:" FontAttributes="Bold"/>
+            <Label Text="Color:" FontAttributes="Bold" />
             <Picker x:Name="ColorPicker" Title="Selecciona un color..." ItemDisplayBinding="{Binding Nombre}" />
 
-            <Label Text="Diseño:" FontAttributes="Bold"/>
+            <Label Text="Diseño:" FontAttributes="Bold" />
             <Picker x:Name="DisenoPicker" Title="Selecciona un diseño..." ItemDisplayBinding="{Binding Nombre}" />
 
-            <Label Text="Modelo:" FontAttributes="Bold"/>
+            <Label Text="Modelo:" FontAttributes="Bold" />
             <Picker x:Name="ModeloPicker" Title="Selecciona un modelo..." ItemDisplayBinding="{Binding Nombre}" />
 
-            <Label Text="Tamaño:" FontAttributes="Bold"/>
+            <Label Text="Tamaño:" FontAttributes="Bold" />
             <Picker x:Name="TamanoPicker" Title="Selecciona un tamaño..." ItemDisplayBinding="{Binding Nombre}" />
 
             <Button x:Name="BtnGuardar"
-                    Text="Guardar Maceta" 
-                    Clicked="OnGuardarMacetaClicked" 
-                    BackgroundColor="#2B0B98" 
-                    TextColor="White" 
+                    Text="Guardar Maceta"
+                    Clicked="OnGuardarMacetaClicked"
+                    BackgroundColor="#2B0B98"
+                    TextColor="White"
                     FontAttributes="Bold"
-                    Margin="0,15,0,0"/>
-
-            <BoxView HeightRequest="1" Color="LightGray" Margin="0,15" />
-
-            <Label Text="Macetas en Inventario:" FontAttributes="Bold" FontSize="18"/>
-
-            <CollectionView x:Name="MacetasLista">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border Margin="0,5" Padding="15" Stroke="LightGray" StrokeShape="RoundRectangle 8" BackgroundColor="White">
-                            <!-- 🟢 NUEVO: Ajustamos el Grid agregando una columna '80' al inicio para la imagen -->
-                            <Grid ColumnDefinitions="80, *, Auto, Auto, Auto" ColumnSpacing="10" RowDefinitions="Auto, Auto, Auto">
-
-                                <!-- 🟢 NUEVO: Miniatura de la imagen de la maceta -->
-                                <Frame Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Padding="0" CornerRadius="8" IsClippedToBounds="True" BorderColor="Transparent" BackgroundColor="#F0F0F0">
-                                    <Image Source="{Binding ImagenPath}" Aspect="AspectFill" HeightRequest="80" WidthRequest="80"/>
-                                </Frame>
-
-                                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Nombre}" FontSize="18" FontAttributes="Bold" TextColor="#6D597A" 
-                                       LineBreakMode="TailTruncation" VerticalOptions="Center"/>
-
-                                <Label Grid.Row="0" Grid.Column="2" Text="{Binding Precio, StringFormat='{0:C}'}" FontSize="18" FontAttributes="Bold" TextColor="#84A98C" 
-                                       VerticalOptions="Center" Margin="0,0,10,0"/>
-
-                                <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Stock, StringFormat='En stock: {0} unidades'}" FontSize="14" TextColor="#A19CA8" Margin="0,5,0,0"/>
-
-                                <Label Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding DescripcionCompleta}" FontSize="12" TextColor="#B5A6C9" FontAttributes="Italic" Margin="0,2,0,0" LineBreakMode="TailTruncation"/>
-
-                                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="3" 
-                                        Text="✏️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center"
-                                        Clicked="OnEditarMacetaClicked" CommandParameter="{Binding .}" />
-
-                                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" 
-                                        Text="🗑️" BackgroundColor="Transparent" FontSize="20" Padding="0" VerticalOptions="Center"
-                                        Clicked="OnEliminarMacetaClicked" CommandParameter="{Binding .}" />
-
-                            </Grid>
-
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+                    Margin="0,15,0,0" />
 
         </VerticalStackLayout>
     </ScrollView>

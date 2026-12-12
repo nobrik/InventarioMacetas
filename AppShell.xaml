@@ -9,6 +9,13 @@
 
     <TabBar>
 
+        <Tab Title="Buscador">
+            <ShellContent
+        Title="Buscador"
+        ContentTemplate="{DataTemplate local:Buscador}"
+        Route="Buscador" />
+        </Tab>
+        
         <Tab Title="Productos">
             <ShellContent
                 Title="Productos"
@@ -23,12 +30,7 @@
                 Route="Categorias" />
         </Tab>
 
-        <Tab Title="Buscador">
-            <ShellContent
-        Title="Buscador"
-        ContentTemplate="{DataTemplate local:Buscador}"
-        Route="Buscador" />
-        </Tab>
+    
 
         <Tab Title="Subir Datos">
             <ShellContent
