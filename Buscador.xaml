@@ -42,16 +42,16 @@
                                 BackgroundColor="White">
 
                             <!-- Fila 0: Nombre completo (hasta 2 líneas)
-                                 Fila 1: Foto | Precio + Stock | Botones Editar / Eliminar -->
+                                 Fila 1: Foto | Precio + Stock | -1 | +1 | Editar | Eliminar -->
                             <Grid RowDefinitions="Auto, Auto"
-                                  ColumnDefinitions="68, *, Auto, Auto"
+                                  ColumnDefinitions="64, *, Auto, Auto, Auto, Auto"
                                   RowSpacing="8"
-                                  ColumnSpacing="10">
+                                  ColumnSpacing="6">
 
                                 <!-- Título a ancho completo -->
                                 <Label Grid.Row="0"
                                        Grid.Column="0"
-                                       Grid.ColumnSpan="4"
+                                       Grid.ColumnSpan="6"
                                        Text="{Binding Nombre}"
                                        FontSize="16"
                                        FontAttributes="Bold"
@@ -66,13 +66,13 @@
                                         Stroke="Transparent"
                                         StrokeShape="RoundRectangle 8"
                                         BackgroundColor="#F0F0F0"
-                                        HeightRequest="68"
-                                        WidthRequest="68"
+                                        HeightRequest="64"
+                                        WidthRequest="64"
                                         VerticalOptions="Center">
                                     <Image Source="{Binding ImagenPath}"
                                            Aspect="AspectFill"
-                                           HeightRequest="68"
-                                           WidthRequest="68" />
+                                           HeightRequest="64"
+                                           WidthRequest="64" />
                                 </Border>
 
                                 <!-- Precio y Stock -->
@@ -95,28 +95,60 @@
                                            LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
 
-                                <!-- Botón Editar -->
+                                <!-- Restar 1 unidad (venta) -->
                                 <Button Grid.Row="1"
                                         Grid.Column="2"
+                                        Text="−"
+                                        BackgroundColor="#F3E5F5"
+                                        TextColor="#6A1B9A"
+                                        FontSize="18"
+                                        FontAttributes="Bold"
+                                        CornerRadius="8"
+                                        Padding="0"
+                                        WidthRequest="36"
+                                        HeightRequest="36"
+                                        VerticalOptions="Center"
+                                        Clicked="OnRestarStockClicked"
+                                        CommandParameter="{Binding .}" />
+
+                                <!-- Sumar 1 unidad (entrada) -->
+                                <Button Grid.Row="1"
+                                        Grid.Column="3"
+                                        Text="+"
+                                        BackgroundColor="#E8F5E9"
+                                        TextColor="#2E7D32"
+                                        FontSize="18"
+                                        FontAttributes="Bold"
+                                        CornerRadius="8"
+                                        Padding="0"
+                                        WidthRequest="36"
+                                        HeightRequest="36"
+                                        VerticalOptions="Center"
+                                        Clicked="OnSumarStockClicked"
+                                        CommandParameter="{Binding .}" />
+
+                                <!-- Botón Editar -->
+                                <Button Grid.Row="1"
+                                        Grid.Column="4"
                                         Text="✏️"
                                         BackgroundColor="Transparent"
                                         FontSize="18"
-                                        Padding="4"
-                                        WidthRequest="38"
-                                        HeightRequest="38"
+                                        Padding="2"
+                                        WidthRequest="36"
+                                        HeightRequest="36"
                                         VerticalOptions="Center"
                                         Clicked="OnEditarMacetaClicked"
                                         CommandParameter="{Binding .}" />
 
                                 <!-- Botón Eliminar -->
                                 <Button Grid.Row="1"
-                                        Grid.Column="3"
+                                        Grid.Column="5"
                                         Text="🗑️"
                                         BackgroundColor="Transparent"
                                         FontSize="18"
-                                        Padding="4"
-                                        WidthRequest="38"
-                                        HeightRequest="38"
+                                        Padding="2"
+                                        WidthRequest="36"
+                                        HeightRequest="36"
                                         VerticalOptions="Center"
                                         Clicked="OnEliminarMacetaClicked"
                                         CommandParameter="{Binding .}" />
