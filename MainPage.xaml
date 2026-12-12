@@ -22,9 +22,16 @@
             <Label Text="Imagen de la Maceta:" FontAttributes="Bold" FontSize="16" TextColor="#2B0B98" />
             <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
 
-                <Frame CornerRadius="10" Padding="0" IsClippedToBounds="True" BorderColor="LightGray" BackgroundColor="#F9F9F9" HasShadow="False">
-                    <Image x:Name="ImagenPrevia" WidthRequest="100" HeightRequest="100" Aspect="AspectFill" />
-                </Frame>
+                <Border Padding="0"
+                    Stroke="LightGray"
+                    StrokeThickness="1"
+                    BackgroundColor="#F9F9F9"
+                    StrokeShape="RoundRectangle 10">
+                        <Image x:Name="ImagenPrevia"
+                    WidthRequest="100"
+                    HeightRequest="100"
+                    Aspect="AspectFill" />
+                </Border>
 
                 <Button Text="📷 Elegir Foto"
                         Clicked="OnSeleccionarImagenClicked"

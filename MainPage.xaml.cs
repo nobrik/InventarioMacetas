@@ -33,7 +33,14 @@ public partial class MainPage : ContentPage
     {
         try
         {
-            var foto = await MediaPicker.Default.PickPhotoAsync();
+            var opciones = new MediaPickerOptions
+            {
+                Title = "Selecciona una foto de la maceta",
+                SelectionLimit = 1
+            };
+
+            var fotos = await MediaPicker.Default.PickPhotosAsync(opciones);
+            var foto = fotos?.FirstOrDefault();
 
             if (foto != null)
             {
