@@ -1,5 +1,6 @@
-﻿using Macetas.Models;
-using Macetas.Data;
+﻿using Macetas.Data;
+using Macetas.Models;
+using Macetas.Services;
 
 namespace Macetas;
 
@@ -11,7 +12,7 @@ public partial class MainPage : ContentPage
 
     private string _rutaImagenTemporal = null;
 
-    public MainPage()
+    public MainPage(MacetaImportService MacetaImportService) 
     {
         InitializeComponent();
         _dbService = new DataBaseService();
