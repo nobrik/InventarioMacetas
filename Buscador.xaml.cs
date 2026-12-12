@@ -1,16 +1,18 @@
 ﻿using Macetas.Data;
 using Macetas.Models;
-using System.Text;
 using System.Globalization;
+using System.Text;
 
 namespace Macetas;
 
 public partial class Buscador : ContentPage
 {
-    private DataBaseService _dbService;
+    private readonly DataBaseService _dbService;
     private List<Maceta> _todasLasMacetas;
 
-    private Maceta _macetaEnEdicion = null;
+    private Maceta? _macetaEnEdicion;
+    private string? _rutaImagenEdicion;
+    private string? _rutaImagenOriginalAntesDeEditar;
 
     public Buscador()
     {
@@ -24,7 +26,6 @@ public partial class Buscador : ContentPage
         base.OnAppearing();
 
         await CargarListasPickers();
-
         await RecargarDatos();
     }
 
@@ -47,7 +48,7 @@ public partial class Buscador : ContentPage
         FiltrarLista(e.NewTextValue);
     }
 
-    private void FiltrarLista(string textoBusquedaOriginal)
+    private void FiltrarLista(string? textoBusquedaOriginal)
     {
         string textoBusquedaLimpio = QuitarAcentos(textoBusquedaOriginal?.ToLowerInvariant() ?? string.Empty);
 
@@ -73,13 +74,20 @@ public partial class Buscador : ContentPage
     private void OnEditarMacetaClicked(object sender, EventArgs e)
     {
         var boton = sender as Button;
-        _macetaEnEdicion = boton.CommandParameter as Maceta;
+        _macetaEnEdicion = boton?.CommandParameter as Maceta;
 
         if (_macetaEnEdicion == null) return;
 
         EditNombreEntry.Text = _macetaEnEdicion.Nombre;
         EditStockEntry.Text = _macetaEnEdicion.Stock.ToString();
-        EditPrecioEntry.Text = _macetaEnEdicion.Precio.ToString();
+        EditPrecioEntry.Text = _macetaEnEdicion.Precio.ToString(CultureInfo.CurrentCulture);
+
+        _rutaImagenOriginalAntesDeEditar = _macetaEnEdicion.ImagenPath;
+        _rutaImagenEdicion = _macetaEnEdicion.ImagenPath;
+
+        EditImagenPrevia.Source = !string.IsNullOrEmpty(_rutaImagenEdicion) && File.Exists(_rutaImagenEdicion)
+            ? ImageSource.FromFile(_rutaImagenEdicion)
+            : null;
 
         var colores = EditColorPicker.ItemsSource as IEnumerable<Colores>;
         EditColorPicker.SelectedItem = colores?.FirstOrDefault(c => c.Id_Colores == _macetaEnEdicion.Colores);
@@ -96,8 +104,51 @@ public partial class Buscador : ContentPage
         FondoOscuroFlotante.IsVisible = true;
     }
 
+    private async void OnSeleccionarImagenEdicionClicked(object sender, EventArgs e)
+    {
+        try
+        {
+            var opciones = new MediaPickerOptions
+            {
+                Title = "Selecciona una foto de la maceta",
+                SelectionLimit = 1
+            };
+
+            var fotos = await MediaPicker.Default.PickPhotosAsync(opciones);
+            var foto = fotos?.FirstOrDefault();
+
+            if (foto != null)
+            {
+                string extension = Path.GetExtension(foto.FileName);
+                string nombreUnico = $"maceta_{Guid.NewGuid()}{extension}";
+                string rutaLocal = Path.Combine(FileSystem.AppDataDirectory, nombreUnico);
+
+                using Stream sourceStream = await foto.OpenReadAsync();
+                using FileStream localFileStream = File.OpenWrite(rutaLocal);
+                await sourceStream.CopyToAsync(localFileStream);
+
+                // Si ya había una imagen nueva seleccionada en esta misma sesión de edición, límpiala
+                if (!string.IsNullOrEmpty(_rutaImagenEdicion) &&
+                    _rutaImagenEdicion != _rutaImagenOriginalAntesDeEditar &&
+                    File.Exists(_rutaImagenEdicion))
+                {
+                    File.Delete(_rutaImagenEdicion);
+                }
+
+                _rutaImagenEdicion = rutaLocal;
+                EditImagenPrevia.Source = ImageSource.FromFile(rutaLocal);
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudo cargar la imagen: {ex.Message}", "OK");
+        }
+    }
+
     private async void OnGuardarEdicionClicked(object sender, EventArgs e)
     {
+        if (_macetaEnEdicion == null) return;
+
         if (string.IsNullOrWhiteSpace(EditNombreEntry.Text) ||
             string.IsNullOrWhiteSpace(EditStockEntry.Text) ||
             string.IsNullOrWhiteSpace(EditPrecioEntry.Text) ||
@@ -106,29 +157,44 @@ public partial class Buscador : ContentPage
             EditModeloPicker.SelectedItem == null ||
             EditTamanoPicker.SelectedItem == null)
         {
-            await DisplayAlert("Aviso", "Por favor llena todos los campos.", "OK");
+            await DisplayAlertAsync("Aviso", "Por favor llena todos los campos.", "OK");
             return;
         }
 
-        if (!int.TryParse(EditStockEntry.Text, out int stockValido))
+        if (!int.TryParse(EditStockEntry.Text.Trim(), out int stockValido) || stockValido < 0)
         {
-            await DisplayAlert("Error", "El Stock debe ser un número entero.", "OK");
+            await DisplayAlertAsync("Error", "El Stock debe ser un número entero válido igual o mayor a 0.", "OK");
             return;
         }
-        if (!decimal.TryParse(EditPrecioEntry.Text, out decimal precioValido))
+
+        bool precioOk = decimal.TryParse(EditPrecioEntry.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal precioValido)
+                     || decimal.TryParse(EditPrecioEntry.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out precioValido);
+
+        if (!precioOk || precioValido < 0)
         {
-            await DisplayAlert("Error", "El Precio debe ser válido.", "OK");
+            await DisplayAlertAsync("Error", "El Precio debe ser un número válido igual o mayor a 0.", "OK");
             return;
         }
+
+        string nombreLimpio = EditNombreEntry.Text.Trim();
 
         bool nombreDuplicado = _todasLasMacetas.Any(m =>
-            m.Nombre.Equals(EditNombreEntry.Text, StringComparison.OrdinalIgnoreCase) &&
+            m.Nombre != null &&
+            m.Nombre.Equals(nombreLimpio, StringComparison.OrdinalIgnoreCase) &&
             m.Id_Maceta != _macetaEnEdicion.Id_Maceta);
 
         if (nombreDuplicado)
         {
-            await DisplayAlert("Nombre Repetido", "Ya existe otra maceta con este nombre.", "OK");
+            await DisplayAlertAsync("Nombre Repetido", "Ya existe otra maceta con ese mismo nombre.", "OK");
             return;
+        }
+
+        // Si cambió la imagen, eliminar la anterior del almacenamiento local
+        if (!string.IsNullOrEmpty(_rutaImagenOriginalAntesDeEditar) &&
+            _rutaImagenOriginalAntesDeEditar != _rutaImagenEdicion &&
+            File.Exists(_rutaImagenOriginalAntesDeEditar))
+        {
+            File.Delete(_rutaImagenOriginalAntesDeEditar);
         }
 
         var colorSel = (Colores)EditColorPicker.SelectedItem;
@@ -136,37 +202,53 @@ public partial class Buscador : ContentPage
         var modeloSel = (Modelos)EditModeloPicker.SelectedItem;
         var tamanoSel = (Tamaño)EditTamanoPicker.SelectedItem;
 
-        _macetaEnEdicion.Nombre = EditNombreEntry.Text;
+        _macetaEnEdicion.Nombre = nombreLimpio;
         _macetaEnEdicion.Stock = stockValido;
         _macetaEnEdicion.Precio = precioValido;
         _macetaEnEdicion.Colores = colorSel.Id_Colores;
         _macetaEnEdicion.Diseño = disenoSel.Id_Diseño;
         _macetaEnEdicion.Modelos = modeloSel.Id_Modelos;
         _macetaEnEdicion.Tamaños = tamanoSel.Id_Tamaño;
+        _macetaEnEdicion.ImagenPath = _rutaImagenEdicion;
 
         await _dbService.ActualizarItemAsync(_macetaEnEdicion);
 
-        _macetaEnEdicion = null;
+        LimpiarEstadoEdicion();
         FondoOscuroFlotante.IsVisible = false;
 
         await RecargarDatos();
-        await DisplayAlert("Éxito", "Maceta actualizada.", "OK");
+        await DisplayAlertAsync("Éxito", "Maceta actualizada.", "OK");
     }
 
     private void OnCancelarEdicionClicked(object sender, EventArgs e)
     {
-        _macetaEnEdicion = null;
+        if (!string.IsNullOrEmpty(_rutaImagenEdicion) &&
+            _rutaImagenEdicion != _rutaImagenOriginalAntesDeEditar &&
+            File.Exists(_rutaImagenEdicion))
+        {
+            File.Delete(_rutaImagenEdicion);
+        }
+
+        LimpiarEstadoEdicion();
         FondoOscuroFlotante.IsVisible = false;
+    }
+
+    private void LimpiarEstadoEdicion()
+    {
+        _rutaImagenEdicion = null;
+        _rutaImagenOriginalAntesDeEditar = null;
+        EditImagenPrevia.Source = null;
+        _macetaEnEdicion = null;
     }
 
     private async void OnEliminarMacetaClicked(object sender, EventArgs e)
     {
         var boton = sender as Button;
-        var macetaSeleccionada = boton.CommandParameter as Maceta;
+        var macetaSeleccionada = boton?.CommandParameter as Maceta;
 
         if (macetaSeleccionada == null) return;
 
-        bool confirmacion = await DisplayAlert("Confirmar", $"¿Seguro que deseas eliminar la maceta '{macetaSeleccionada.Nombre}'?", "Sí, borrar", "Cancelar");
+        bool confirmacion = await DisplayAlertAsync("Confirmar", $"¿Seguro que deseas eliminar la maceta '{macetaSeleccionada.Nombre}'?", "Sí, borrar", "Cancelar");
         if (!confirmacion) return;
 
         if (!string.IsNullOrEmpty(macetaSeleccionada.ImagenPath) && File.Exists(macetaSeleccionada.ImagenPath))
@@ -178,10 +260,10 @@ public partial class Buscador : ContentPage
         await RecargarDatos();
     }
 
-    private string QuitarAcentos(string texto)
+    private string QuitarAcentos(string? texto)
     {
         if (string.IsNullOrWhiteSpace(texto))
-            return texto;
+            return string.Empty;
 
         var textoNormalizado = texto.Normalize(NormalizationForm.FormD);
         var constructorTexto = new StringBuilder();

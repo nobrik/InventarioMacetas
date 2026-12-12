@@ -128,7 +128,7 @@
 
         </Grid>
 
-        <!-- Modal flotante de edición (sin cambios en su estructura) -->
+        <!-- Modal flotante de edición -->
         <Grid x:Name="FondoOscuroFlotante"
               IsVisible="False"
               BackgroundColor="#99000000">
@@ -154,6 +154,31 @@
                             <Entry Grid.Column="0" x:Name="EditStockEntry" Placeholder="Stock" Keyboard="Numeric" />
                             <Entry Grid.Column="1" x:Name="EditPrecioEntry" Placeholder="Precio" Keyboard="Numeric" />
                         </Grid>
+
+                        <!-- Sección de imagen en el modal -->
+                        <Label Text="Imagen de la Maceta:"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               TextColor="#2B0B98" />
+
+                        <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
+                            <Border Padding="0"
+                                    Stroke="LightGray"
+                                    StrokeThickness="1"
+                                    BackgroundColor="#F9F9F9"
+                                    StrokeShape="RoundRectangle 10">
+                                <Image x:Name="EditImagenPrevia"
+                                       WidthRequest="85"
+                                       HeightRequest="85"
+                                       Aspect="AspectFill" />
+                            </Border>
+
+                            <Button Text="📷 Cambiar Foto"
+                                    Clicked="OnSeleccionarImagenEdicionClicked"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="#6D597A"
+                                    TextColor="White" />
+                        </HorizontalStackLayout>
 
                         <Picker x:Name="EditColorPicker" Title="Selecciona un color..." ItemDisplayBinding="{Binding Nombre}" />
                         <Picker x:Name="EditDisenoPicker" Title="Selecciona un diseño..." ItemDisplayBinding="{Binding Nombre}" />
