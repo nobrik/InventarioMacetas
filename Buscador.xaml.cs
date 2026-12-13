@@ -13,6 +13,7 @@ public partial class Buscador : ContentPage
     private Maceta? _macetaEnEdicion;
     private string? _rutaImagenEdicion;
     private string? _rutaImagenOriginalAntesDeEditar;
+    private bool _ajustandoStock;
 
     public Buscador()
     {
@@ -68,6 +69,53 @@ public partial class Buscador : ContentPage
                 .ToList();
 
             ResultadosLista.ItemsSource = resultadosFiltrados;
+        }
+    }
+
+    private async void OnSumarStockClicked(object sender, EventArgs e)
+    {
+        var maceta = (sender as Button)?.CommandParameter as Maceta;
+        if (maceta == null) return;
+
+        await AjustarStockAsync(maceta, 1);
+    }
+
+    private async void OnRestarStockClicked(object sender, EventArgs e)
+    {
+        var maceta = (sender as Button)?.CommandParameter as Maceta;
+        if (maceta == null) return;
+
+        if (maceta.Stock <= 0)
+        {
+            await DisplayAlertAsync("Sin stock", $"'{maceta.Nombre}' ya tiene 0 unidades disponibles.", "OK");
+            return;
+        }
+
+        await AjustarStockAsync(maceta, -1);
+    }
+
+    private async Task AjustarStockAsync(Maceta maceta, int delta)
+    {
+        if (_ajustandoStock) return;
+        _ajustandoStock = true;
+
+        try
+        {
+            int nuevoStock = maceta.Stock + delta;
+            if (nuevoStock < 0) nuevoStock = 0;
+
+            maceta.Stock = nuevoStock;
+            await _dbService.ActualizarItemAsync(maceta);
+
+            await RecargarDatos();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudo actualizar el stock: {ex.Message}", "OK");
+        }
+        finally
+        {
+            _ajustandoStock = false;
         }
     }
 
@@ -127,7 +175,6 @@ public partial class Buscador : ContentPage
                 using FileStream localFileStream = File.OpenWrite(rutaLocal);
                 await sourceStream.CopyToAsync(localFileStream);
 
-                // Si ya había una imagen nueva seleccionada en esta misma sesión de edición, límpiala
                 if (!string.IsNullOrEmpty(_rutaImagenEdicion) &&
                     _rutaImagenEdicion != _rutaImagenOriginalAntesDeEditar &&
                     File.Exists(_rutaImagenEdicion))
@@ -189,7 +236,6 @@ public partial class Buscador : ContentPage
             return;
         }
 
-        // Si cambió la imagen, eliminar la anterior del almacenamiento local
         if (!string.IsNullOrEmpty(_rutaImagenOriginalAntesDeEditar) &&
             _rutaImagenOriginalAntesDeEditar != _rutaImagenEdicion &&
             File.Exists(_rutaImagenOriginalAntesDeEditar))
