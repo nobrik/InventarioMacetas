@@ -9,10 +9,8 @@
     </ContentPage.Resources>
 
     <Grid>
-        <!-- Evitamos ScrollView envolviendo CollectionView para mantener scroll fluido y reciclaje -->
         <Grid RowDefinitions="Auto, *" Padding="20,12,20,0" RowSpacing="10">
 
-            <!-- Cabecera compacta -->
             <VerticalStackLayout Grid.Row="0" Spacing="8">
                 <Label Text="Buscador de Inventario"
                        FontSize="20"
@@ -29,7 +27,6 @@
                 <Label Text="Resultados:" FontAttributes="Bold" FontSize="16" />
             </VerticalStackLayout>
 
-            <!-- Lista de resultados -->
             <CollectionView Grid.Row="1"
                             x:Name="ResultadosLista"
                             Margin="0,0,0,12">
@@ -41,14 +38,11 @@
                                 StrokeShape="RoundRectangle 12"
                                 BackgroundColor="White">
 
-                            <!-- Fila 0: Nombre | Botones Editar / Eliminar
-                                 Fila 1: Foto | Precio + Stock | Botones -1 / +1 -->
                             <Grid RowDefinitions="Auto, Auto"
                                   ColumnDefinitions="60, *, Auto"
                                   RowSpacing="8"
                                   ColumnSpacing="10">
 
-                                <!-- Nombre de la maceta -->
                                 <Label Grid.Row="0"
                                        Grid.Column="0"
                                        Grid.ColumnSpan="2"
@@ -60,7 +54,6 @@
                                        LineBreakMode="TailTruncation"
                                        VerticalOptions="Center" />
 
-                                <!-- Acciones secundarias/destructivas arriba a la derecha -->
                                 <HorizontalStackLayout Grid.Row="0"
                                                        Grid.Column="2"
                                                        Spacing="4"
@@ -86,7 +79,6 @@
                                             CommandParameter="{Binding .}" />
                                 </HorizontalStackLayout>
 
-                                <!-- Miniatura compacta -->
                                 <Border Grid.Row="1"
                                         Grid.Column="0"
                                         Padding="0"
@@ -102,7 +94,6 @@
                                            WidthRequest="60" />
                                 </Border>
 
-                                <!-- Precio y Stock completos sin truncar -->
                                 <VerticalStackLayout Grid.Row="1"
                                                      Grid.Column="1"
                                                      VerticalOptions="Center"
@@ -120,7 +111,6 @@
                                            MaxLines="1" />
                                 </VerticalStackLayout>
 
-                                <!-- Controles rápidos -1 y +1 -->
                                 <HorizontalStackLayout Grid.Row="1"
                                                        Grid.Column="2"
                                                        Spacing="6"
@@ -158,7 +148,6 @@
 
         </Grid>
 
-        <!-- Modal flotante de edición -->
         <Grid x:Name="FondoOscuroFlotante"
               IsVisible="False"
               BackgroundColor="#99000000">
@@ -185,7 +174,6 @@
                             <Entry Grid.Column="1" x:Name="EditPrecioEntry" Placeholder="Precio" Keyboard="Numeric" />
                         </Grid>
 
-                        <!-- Sección de imagen en el modal -->
                         <Label Text="Imagen de la Maceta:"
                                FontAttributes="Bold"
                                FontSize="14"
