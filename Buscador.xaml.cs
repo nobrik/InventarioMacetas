@@ -14,6 +14,7 @@ public partial class Buscador : ContentPage
     private string? _rutaImagenEdicion;
     private string? _rutaImagenOriginalAntesDeEditar;
     private bool _ajustandoStock;
+    private bool _cargandoPickers;
 
     public Buscador()
     {
@@ -32,44 +33,195 @@ public partial class Buscador : ContentPage
 
     private async Task CargarListasPickers()
     {
-        EditColorPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Colores>();
-        EditDisenoPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Diseño>();
-        EditModeloPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Modelos>();
-        EditTamanoPicker.ItemsSource = await _dbService.ObtenerTodosAsync<Tamaño>();
+        _cargandoPickers = true;
+
+        try
+        {
+            var coloresDb = await _dbService.ObtenerTodosAsync<Colores>();
+            var disenosDb = await _dbService.ObtenerTodosAsync<Diseño>();
+            var modelosDb = await _dbService.ObtenerTodosAsync<Modelos>();
+            var tamanosDb = await _dbService.ObtenerTodosAsync<Tamaño>();
+
+            // Pickers del modal de edición
+            EditColorPicker.ItemsSource = coloresDb;
+            EditDisenoPicker.ItemsSource = disenosDb;
+            EditModeloPicker.ItemsSource = modelosDb;
+            EditTamanoPicker.ItemsSource = tamanosDb;
+
+            // Conserva selección actual de filtros si sigue existiendo
+            int? colorPrevio = (FiltroColorPicker.SelectedItem as Colores)?.Id_Colores;
+            int? tamanoPrevio = (FiltroTamanoPicker.SelectedItem as Tamaño)?.Id_Tamaño;
+            int? modeloPrevio = (FiltroModeloPicker.SelectedItem as Modelos)?.Id_Modelos;
+            int? disenoPrevio = (FiltroDisenoPicker.SelectedItem as Diseño)?.Id_Diseño;
+
+            var opcionesColor = new List<Colores> { new Colores { Id_Colores = -1, Nombre = "Todos" } };
+            opcionesColor.AddRange(coloresDb);
+
+            var opcionesTamano = new List<Tamaño> { new Tamaño { Id_Tamaño = -1, Nombre = "Todos" } };
+            opcionesTamano.AddRange(tamanosDb);
+
+            var opcionesModelo = new List<Modelos> { new Modelos { Id_Modelos = -1, Nombre = "Todos" } };
+            opcionesModelo.AddRange(modelosDb);
+
+            var opcionesDiseno = new List<Diseño> { new Diseño { Id_Diseño = -1, Nombre = "Todos" } };
+            opcionesDiseno.AddRange(disenosDb);
+
+            FiltroColorPicker.ItemsSource = opcionesColor;
+            FiltroTamanoPicker.ItemsSource = opcionesTamano;
+            FiltroModeloPicker.ItemsSource = opcionesModelo;
+            FiltroDisenoPicker.ItemsSource = opcionesDiseno;
+
+            FiltroColorPicker.SelectedItem = opcionesColor.FirstOrDefault(c => c.Id_Colores == (colorPrevio ?? -1)) ?? opcionesColor[0];
+            FiltroTamanoPicker.SelectedItem = opcionesTamano.FirstOrDefault(t => t.Id_Tamaño == (tamanoPrevio ?? -1)) ?? opcionesTamano[0];
+            FiltroModeloPicker.SelectedItem = opcionesModelo.FirstOrDefault(m => m.Id_Modelos == (modeloPrevio ?? -1)) ?? opcionesModelo[0];
+            FiltroDisenoPicker.SelectedItem = opcionesDiseno.FirstOrDefault(d => d.Id_Diseño == (disenoPrevio ?? -1)) ?? opcionesDiseno[0];
+        }
+        finally
+        {
+            _cargandoPickers = false;
+            ActualizarIndicadorFiltros();
+        }
     }
 
     private async Task RecargarDatos()
     {
         _todasLasMacetas = await _dbService.ObtenerTodosAsync<Maceta>();
-        FiltrarLista(BarraBusqueda.Text);
+        AplicarFiltros();
+    }
+
+    private void OnToggleFiltrosClicked(object sender, EventArgs e)
+    {
+        PanelFiltros.IsVisible = !PanelFiltros.IsVisible;
     }
 
     private void OnBuscarTextChanged(object sender, TextChangedEventArgs e)
     {
-        FiltrarLista(e.NewTextValue);
+        AplicarFiltros();
     }
 
-    private void FiltrarLista(string? textoBusquedaOriginal)
+    private void OnFiltroCambiado(object sender, EventArgs e)
     {
-        string textoBusquedaLimpio = QuitarAcentos(textoBusquedaOriginal?.ToLowerInvariant() ?? string.Empty);
+        if (_cargandoPickers) return;
 
-        if (string.IsNullOrWhiteSpace(textoBusquedaLimpio))
+        ActualizarIndicadorFiltros();
+        AplicarFiltros();
+    }
+
+    private void OnLimpiarFiltrosClicked(object sender, EventArgs e)
+    {
+        _cargandoPickers = true;
+
+        try
         {
-            ResultadosLista.ItemsSource = _todasLasMacetas;
+            if (FiltroColorPicker.ItemsSource is IList<Colores> colores && colores.Count > 0)
+                FiltroColorPicker.SelectedItem = colores[0];
+
+            if (FiltroTamanoPicker.ItemsSource is IList<Tamaño> tamanos && tamanos.Count > 0)
+                FiltroTamanoPicker.SelectedItem = tamanos[0];
+
+            if (FiltroModeloPicker.ItemsSource is IList<Modelos> modelos && modelos.Count > 0)
+                FiltroModeloPicker.SelectedItem = modelos[0];
+
+            if (FiltroDisenoPicker.ItemsSource is IList<Diseño> disenos && disenos.Count > 0)
+                FiltroDisenoPicker.SelectedItem = disenos[0];
+        }
+        finally
+        {
+            _cargandoPickers = false;
+        }
+
+        ActualizarIndicadorFiltros();
+        AplicarFiltros();
+    }
+
+    private int ContarFiltrosActivos()
+    {
+        int activos = 0;
+
+        if (FiltroColorPicker.SelectedItem is Colores color && color.Id_Colores > 0)
+            activos++;
+
+        if (FiltroTamanoPicker.SelectedItem is Tamaño tamano && tamano.Id_Tamaño > 0)
+            activos++;
+
+        if (FiltroModeloPicker.SelectedItem is Modelos modelo && modelo.Id_Modelos > 0)
+            activos++;
+
+        if (FiltroDisenoPicker.SelectedItem is Diseño diseno && diseno.Id_Diseño > 0)
+            activos++;
+
+        return activos;
+    }
+
+    private void ActualizarIndicadorFiltros()
+    {
+        int activos = ContarFiltrosActivos();
+
+        if (activos > 0)
+        {
+            BtnFiltros.Text = $"🎛️ Filtros ({activos})";
+            BtnFiltros.BackgroundColor = Color.FromArgb("#2B0B98");
+            BtnFiltros.TextColor = Colors.White;
         }
         else
         {
-            var resultadosFiltrados = _todasLasMacetas
-                .Where(maceta =>
-                {
-                    if (maceta.Nombre == null) return false;
-                    string nombreMacetaLimpio = QuitarAcentos(maceta.Nombre.ToLowerInvariant());
-                    return nombreMacetaLimpio.Contains(textoBusquedaLimpio);
-                })
-                .ToList();
-
-            ResultadosLista.ItemsSource = resultadosFiltrados;
+            BtnFiltros.Text = "🎛️ Filtros";
+            BtnFiltros.BackgroundColor = Color.FromArgb("#EDE7F6");
+            BtnFiltros.TextColor = Color.FromArgb("#2B0B98");
         }
+    }
+
+    private void AplicarFiltros()
+    {
+        string textoBusquedaLimpio = QuitarAcentos(BarraBusqueda.Text?.ToLowerInvariant() ?? string.Empty);
+
+        int? idColor = (FiltroColorPicker.SelectedItem as Colores)?.Id_Colores;
+        int? idTamano = (FiltroTamanoPicker.SelectedItem as Tamaño)?.Id_Tamaño;
+        int? idModelo = (FiltroModeloPicker.SelectedItem as Modelos)?.Id_Modelos;
+        int? idDiseno = (FiltroDisenoPicker.SelectedItem as Diseño)?.Id_Diseño;
+
+        bool filtrarColor = idColor.HasValue && idColor.Value > 0;
+        bool filtrarTamano = idTamano.HasValue && idTamano.Value > 0;
+        bool filtrarModelo = idModelo.HasValue && idModelo.Value > 0;
+        bool filtrarDiseno = idDiseno.HasValue && idDiseno.Value > 0;
+        bool filtrarTexto = !string.IsNullOrWhiteSpace(textoBusquedaLimpio);
+
+        if (!filtrarTexto && !filtrarColor && !filtrarTamano && !filtrarModelo && !filtrarDiseno)
+        {
+            ResultadosLista.ItemsSource = _todasLasMacetas;
+            return;
+        }
+
+        var resultadosFiltrados = _todasLasMacetas
+            .Where(maceta =>
+            {
+                if (filtrarTexto)
+                {
+                    if (string.IsNullOrWhiteSpace(maceta.Nombre))
+                        return false;
+
+                    string nombreMacetaLimpio = QuitarAcentos(maceta.Nombre.ToLowerInvariant());
+                    if (!nombreMacetaLimpio.Contains(textoBusquedaLimpio))
+                        return false;
+                }
+
+                if (filtrarColor && maceta.Colores != idColor!.Value)
+                    return false;
+
+                if (filtrarTamano && maceta.Tamaños != idTamano!.Value)
+                    return false;
+
+                if (filtrarModelo && maceta.Modelos != idModelo!.Value)
+                    return false;
+
+                if (filtrarDiseno && maceta.Diseño != idDiseno!.Value)
+                    return false;
+
+                return true;
+            })
+            .ToList();
+
+        ResultadosLista.ItemsSource = resultadosFiltrados;
     }
 
     private async void OnSumarStockClicked(object sender, EventArgs e)

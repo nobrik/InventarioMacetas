@@ -53,7 +53,7 @@ public partial class SubirDatos : ContentPage
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error al seleccionar/validar JSON: {ex}");
-            await DisplayAlert("Error", $"No se pudo procesar el archivo: {ex.Message}", "OK");
+            await DisplayAlertAsync("Error", $"No se pudo procesar el archivo: {ex.Message}", "OK");
         }
     }
 
@@ -77,7 +77,7 @@ public partial class SubirDatos : ContentPage
             if (resultadoImportacion.Exitoso)
             {
                 _elementosValidados = new();
-                await DisplayAlert("Importación completada", resultadoImportacion.Mensaje, "OK");
+                await DisplayAlertAsync("Importación completada", resultadoImportacion.Mensaje, "OK");
             }
             else
             {
@@ -90,7 +90,7 @@ public partial class SubirDatos : ContentPage
             DetalleLabel.Text = "Ocurrió un error al guardar en la base de datos.";
             DetalleLabel.TextColor = Colors.Firebrick;
             ImportarBtn.IsEnabled = true;
-            await DisplayAlert("Error", $"No se pudo completar la importación: {ex.Message}", "OK");
+            await DisplayAlertAsync("Error", $"No se pudo completar la importación: {ex.Message}", "OK");
         }
         finally
         {
