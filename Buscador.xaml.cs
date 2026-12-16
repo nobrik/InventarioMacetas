@@ -325,4 +325,9 @@ public partial class Buscador : ContentPage
 
         return constructorTexto.ToString().Normalize(NormalizationForm.FormC);
     }
+
+    private void OnToggleFiltrosClicked(object sender, EventArgs e)
+    {
+        // Aquí abriremos/cerraremos el panel de filtros en el siguiente paso
+    }
 }
