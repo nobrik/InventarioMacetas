@@ -46,6 +46,66 @@
                             VerticalOptions="Center"
                             Clicked="OnToggleFiltrosClicked" />
                 </Grid>
+
+                <!-- Panel plegable de filtros por Color, Tamaño, Modelo y Diseño -->
+                <Border x:Name="PanelFiltros"
+                        IsVisible="False"
+                        Padding="12"
+                        BackgroundColor="#F8F7FC"
+                        Stroke="#D1C4E9"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12">
+
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*, *"
+                              RowDefinitions="Auto, Auto"
+                              ColumnSpacing="10"
+                              RowSpacing="8">
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                                <Label Text="Color" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroColorPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                                <Label Text="Tamaño" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroTamanoPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                                <Label Text="Modelo" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroModeloPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <Label Text="Diseño" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroDisenoPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Button Text="Limpiar filtros"
+                                Clicked="OnLimpiarFiltrosClicked"
+                                BackgroundColor="Transparent"
+                                TextColor="#6D597A"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                HorizontalOptions="End"
+                                Padding="6,0"
+                                HeightRequest="30" />
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
 
             <CollectionView Grid.Row="1"
