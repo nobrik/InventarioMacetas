@@ -4,41 +4,55 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Macetas"
-    Shell.FlyoutBehavior="Disabled"
+    Shell.FlyoutBehavior="Flyout"
     Title="Mi Inventario">
 
-    <TabBar>
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20" Spacing="4" BackgroundColor="#2B0B98">
+            <Label Text="Inventario Macetas"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+            <Label Text="Gestión y catálogos"
+                   TextColor="#EDE7F6"
+                   FontSize="13" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+    
+    <FlyoutItem Title="Macetas" Route="Buscador">
+        <Tab Title="Buscador" Route="Buscador">
+            <ShellContent ContentTemplate="{DataTemplate local:Buscador}" />
+        </Tab>
 
-        <Tab Title="Buscador">
-            <ShellContent
-        Title="Buscador"
-        ContentTemplate="{DataTemplate local:Buscador}"
-        Route="Buscador" />
+        <Tab Title="Productos" Route="MainPage">
+            <ShellContent ContentTemplate="{DataTemplate local:MainPage}" />
         </Tab>
         
-        <Tab Title="Productos">
-            <ShellContent
-                Title="Productos"
-                ContentTemplate="{DataTemplate local:MainPage}"
-                Route="MainPage" />
+        <Tab Title="Categorias" Route="Categorias">
+            <ShellContent ContentTemplate="{DataTemplate local:Categorias}" />
         </Tab>
 
-        <Tab Title="Categorías">
-            <ShellContent
-                Title="Categorías"
-                ContentTemplate="{DataTemplate local:Categorias}"
-                Route="Categorias" />
+        <Tab Title="SubirDatos" Route="SubirDatos">
+            <ShellContent ContentTemplate="{DataTemplate local:SubirDatos}" />
+        </Tab>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Bases" Route="Bases">
+
+        <Tab Title="Buscador de Bases" Route="BuscadorBases">
+            <ShellContent ContentTemplate="{DataTemplate local:BuscadorBases}" />
         </Tab>
 
-    
-
-        <Tab Title="Subir Datos">
-            <ShellContent
-       Title="Subir Datos"
-       ContentTemplate="{DataTemplate local:SubirDatos}"
-       Route="Subir Datos" />
+        <Tab Title="Bases" Route="Bases">
+            <ShellContent ContentTemplate="{DataTemplate local:RegistrarBasePage}" />
         </Tab>
 
-    </TabBar>
+        <Tab Title="Categorias" Route="BasesCategorias">
+            <ShellContent ContentTemplate="{DataTemplate local:BasesCategorias}" />
+        </Tab>
+
+    </FlyoutItem>
+
+
 
 </Shell>

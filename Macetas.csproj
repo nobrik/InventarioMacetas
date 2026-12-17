@@ -67,16 +67,28 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Update="Bases.xaml.cs">
+	    <DependentUpon>Bases.xaml</DependentUpon>
+	  </Compile>
 	  <Compile Update="SubirDatos.xaml.cs">
 	    <DependentUpon>SubirDatos.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
+	  <MauiXaml Update="BasesCategorias.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Buscador.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="BuscadorBases.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Categorias.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Bases.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="SubirDatos.xaml">

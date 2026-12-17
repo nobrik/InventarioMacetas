@@ -1,5 +1,5 @@
-using Macetas.Models;
 using Macetas.Data;
+using Macetas.Models.Macetas;
 
 namespace Macetas;
 

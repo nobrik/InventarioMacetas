@@ -1,0 +1,84 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Macetas.BasesCategorias"
+             Title="Catálogos de Bases">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+
+            <Label Text="Características de Bases"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#2B0B98"
+                   HorizontalOptions="Center" />
+
+            <Label Text="¿Qué característica deseas agregar o ver?" FontAttributes="Bold" />
+            <Picker x:Name="TipoPicker"
+                    SelectedIndexChanged="OnTipoSeleccionado"
+                    Title="Selecciona una opción...">
+                <Picker.Items>
+                    <x:String>Color</x:String>
+                    <x:String>Tamaño</x:String>
+                    <x:String>Medida</x:String>
+                    <x:String>Material</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <Entry x:Name="NombreEntry"
+                   Placeholder="Ej. Terracota, Mediano, 15 cm, Barro..." />
+
+            <Button Text="Guardar"
+                    Clicked="OnGuardarClicked"
+                    BackgroundColor="#2B0B98"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    CornerRadius="8" />
+
+            <BoxView HeightRequest="1" Color="LightGray" Margin="0,15" />
+
+            <Label x:Name="ListaTituloLabel"
+                   Text="Elementos guardados:"
+                   FontAttributes="Bold"
+                   FontSize="18" />
+
+            <CollectionView x:Name="ElementosLista">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5"
+                                Padding="15"
+                                Stroke="LightGray"
+                                StrokeShape="RoundRectangle 8"
+                                BackgroundColor="White">
+                            <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="15">
+
+                                <Label Grid.Column="0"
+                                       Text="{Binding Nombre}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       VerticalOptions="Center" />
+
+                                <Button Grid.Column="1"
+                                        Text="✏️"
+                                        BackgroundColor="Transparent"
+                                        FontSize="18"
+                                        Padding="0"
+                                        Clicked="OnEditarClicked"
+                                        CommandParameter="{Binding .}" />
+
+                                <Button Grid.Column="2"
+                                        Text="🗑️"
+                                        BackgroundColor="Transparent"
+                                        FontSize="18"
+                                        Padding="0"
+                                        Clicked="OnEliminarClicked"
+                                        CommandParameter="{Binding .}" />
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

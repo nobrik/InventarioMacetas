@@ -1,5 +1,6 @@
 ﻿using SQLite;
-using Macetas.Models;
+using Macetas.Models.Macetas;
+using Macetas.Models.Bases;
 
 namespace Macetas.Data
 {
@@ -24,6 +25,13 @@ namespace Macetas.Data
             await _conexion.CreateTableAsync<Tamaño>();
 
             await _conexion.CreateTableAsync<Maceta>();
+
+            await _conexion.CreateTableAsync<TamañoBase>();
+            await _conexion.CreateTableAsync<ColorBase>();
+            await _conexion.CreateTableAsync<MedidaBase>();
+            await _conexion.CreateTableAsync<BaseMaceta>();
+            await _conexion.CreateTableAsync<MaterialBase>();
+
 
         }
 

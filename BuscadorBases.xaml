@@ -1,0 +1,299 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Macetas.Converters"
+             x:Class="Macetas.BuscadorBases"
+             Title="Buscar Bases">
+
+    <ContentPage.Resources>
+        <local:StockColorConverter x:Key="ColorStock" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto, *" Padding="20,12,20,0" RowSpacing="10">
+
+            <VerticalStackLayout Grid.Row="0" Spacing="8">
+                <Label Text="Buscador de Bases"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+
+                <SearchBar x:Name="BarraBusqueda"
+                           Placeholder="Escribe el nombre de la base..."
+                           TextChanged="OnBuscarTextChanged"
+                           CancelButtonColor="Red" />
+
+                <BoxView HeightRequest="1" Color="LightGray" Margin="0,2" />
+
+                <Grid ColumnDefinitions="*, Auto"
+                      ColumnSpacing="10"
+                      VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="Resultados:"
+                           FontAttributes="Bold"
+                           FontSize="16"
+                           VerticalOptions="Center" />
+
+                    <Button Grid.Column="1"
+                            x:Name="BtnFiltros"
+                            Text="🎛️ Filtros"
+                            BackgroundColor="#EDE7F6"
+                            TextColor="#2B0B98"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            CornerRadius="8"
+                            Padding="12,0"
+                            HeightRequest="34"
+                            VerticalOptions="Center"
+                            Clicked="OnToggleFiltrosClicked" />
+                </Grid>
+
+                <!-- Panel plegable de filtros por Color, Tamaño, Medida y Material -->
+                <Border x:Name="PanelFiltros"
+                        IsVisible="False"
+                        Padding="12"
+                        BackgroundColor="#F8F7FC"
+                        Stroke="#D1C4E9"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12">
+
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*, *"
+                              RowDefinitions="Auto, Auto"
+                              ColumnSpacing="10"
+                              RowSpacing="8">
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="2">
+                                <Label Text="Color" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroColorPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="2">
+                                <Label Text="Tamaño" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroTamanoPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="2">
+                                <Label Text="Medida" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroMedidaPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <Label Text="Material" FontSize="12" FontAttributes="Bold" TextColor="#4A148C" />
+                                <Picker x:Name="FiltroMaterialPicker"
+                                        Title="Todos"
+                                        ItemDisplayBinding="{Binding Nombre}"
+                                        SelectedIndexChanged="OnFiltroCambiado" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Button Text="Limpiar filtros"
+                                Clicked="OnLimpiarFiltrosClicked"
+                                BackgroundColor="Transparent"
+                                TextColor="#6D597A"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                HorizontalOptions="End"
+                                Padding="6,0"
+                                HeightRequest="30" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <CollectionView Grid.Row="1"
+                            x:Name="ResultadosLista"
+                            Margin="0,0,0,12">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,5"
+                                Padding="12"
+                                Stroke="#E0E0E0"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="White">
+
+                            <Grid RowDefinitions="Auto, Auto"
+                                  ColumnDefinitions="60, *, Auto"
+                                  RowSpacing="8"
+                                  ColumnSpacing="10">
+
+                                <Label Grid.Row="0"
+                                       Grid.Column="0"
+                                       Grid.ColumnSpan="2"
+                                       Text="{Binding Nombre}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       TextColor="#2B0B98"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation"
+                                       VerticalOptions="Center" />
+
+                                <HorizontalStackLayout Grid.Row="0"
+                                                       Grid.Column="2"
+                                                       Spacing="4"
+                                                       VerticalOptions="Center">
+                                    <Button Text="✏️"
+                                            BackgroundColor="#F5F5F5"
+                                            FontSize="15"
+                                            Padding="0"
+                                            WidthRequest="34"
+                                            HeightRequest="34"
+                                            CornerRadius="8"
+                                            Clicked="OnEditarBaseClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                    <Button Text="🗑️"
+                                            BackgroundColor="#FFEBEE"
+                                            FontSize="15"
+                                            Padding="0"
+                                            WidthRequest="34"
+                                            HeightRequest="34"
+                                            CornerRadius="8"
+                                            Clicked="OnEliminarBaseClicked"
+                                            CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+
+                                <Border Grid.Row="1"
+                                        Grid.Column="0"
+                                        Padding="0"
+                                        Stroke="Transparent"
+                                        StrokeShape="RoundRectangle 8"
+                                        BackgroundColor="#F0F0F0"
+                                        HeightRequest="60"
+                                        WidthRequest="60"
+                                        VerticalOptions="Center">
+                                    <Image Source="{Binding ImagenPath}"
+                                           Aspect="AspectFill"
+                                           HeightRequest="60"
+                                           WidthRequest="60" />
+                                </Border>
+
+                                <VerticalStackLayout Grid.Row="1"
+                                                     Grid.Column="1"
+                                                     VerticalOptions="Center"
+                                                     Spacing="2">
+                                    <Label Text="{Binding Precio, StringFormat='{0:C}'}"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="Green"
+                                           MaxLines="1" />
+
+                                    <Label Text="{Binding Stock, StringFormat='Stock: {0} uds.'}"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding Stock, Converter={StaticResource ColorStock}}"
+                                           MaxLines="1" />
+                                </VerticalStackLayout>
+
+                                <HorizontalStackLayout Grid.Row="1"
+                                                       Grid.Column="2"
+                                                       Spacing="6"
+                                                       VerticalOptions="Center">
+                                    <Button Text="−"
+                                            BackgroundColor="#F3E5F5"
+                                            TextColor="#6A1B9A"
+                                            FontSize="18"
+                                            FontAttributes="Bold"
+                                            CornerRadius="8"
+                                            Padding="0"
+                                            WidthRequest="36"
+                                            HeightRequest="36"
+                                            Clicked="OnRestarStockClicked"
+                                            CommandParameter="{Binding .}" />
+
+                                    <Button Text="+"
+                                            BackgroundColor="#E8F5E9"
+                                            TextColor="#2E7D32"
+                                            FontSize="18"
+                                            FontAttributes="Bold"
+                                            CornerRadius="8"
+                                            Padding="0"
+                                            WidthRequest="36"
+                                            HeightRequest="36"
+                                            Clicked="OnSumarStockClicked"
+                                            CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
+
+        <!-- Modal de edición de base -->
+        <Grid x:Name="FondoOscuroFlotante"
+              IsVisible="False"
+              BackgroundColor="#99000000">
+
+            <ScrollView VerticalOptions="Center">
+                <Border WidthRequest="340"
+                        BackgroundColor="White"
+                        Padding="25"
+                        StrokeShape="RoundRectangle 15"
+                        HorizontalOptions="Center">
+
+                    <VerticalStackLayout Spacing="15">
+
+                        <Label Text="Editar Base"
+                               FontSize="22"
+                               FontAttributes="Bold"
+                               TextColor="#2B0B98"
+                               HorizontalOptions="Center" />
+
+                        <Entry x:Name="EditNombreEntry" Placeholder="Nombre de la base" />
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
+                            <Entry Grid.Column="0" x:Name="EditStockEntry" Placeholder="Stock" Keyboard="Numeric" />
+                            <Entry Grid.Column="1" x:Name="EditPrecioEntry" Placeholder="Precio" Keyboard="Numeric" />
+                        </Grid>
+
+                        <Label Text="Imagen de la Base:"
+                               FontAttributes="Bold"
+                               FontSize="14"
+                               TextColor="#2B0B98" />
+
+                        <HorizontalStackLayout Spacing="15" HorizontalOptions="Center">
+                            <Border Padding="0"
+                                    Stroke="LightGray"
+                                    StrokeThickness="1"
+                                    BackgroundColor="#F9F9F9"
+                                    StrokeShape="RoundRectangle 10">
+                                <Image x:Name="EditImagenPrevia"
+                                       WidthRequest="85"
+                                       HeightRequest="85"
+                                       Aspect="AspectFill" />
+                            </Border>
+
+                            <Button Text="📷 Cambiar Foto"
+                                    Clicked="OnSeleccionarImagenEdicionClicked"
+                                    VerticalOptions="Center"
+                                    BackgroundColor="#6D597A"
+                                    TextColor="White" />
+                        </HorizontalStackLayout>
+
+                        <Picker x:Name="EditColorPicker" Title="Selecciona un color..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditTamanoPicker" Title="Selecciona un tamaño..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditMedidaPicker" Title="Selecciona una medida..." ItemDisplayBinding="{Binding Nombre}" />
+                        <Picker x:Name="EditMaterialPicker" Title="Selecciona un material..." ItemDisplayBinding="{Binding Nombre}" />
+
+                        <Grid ColumnDefinitions="*, *" ColumnSpacing="15" Margin="0,10,0,0">
+                            <Button Grid.Column="0" Text="Cancelar" BackgroundColor="Gray" TextColor="White" Clicked="OnCancelarEdicionClicked" />
+                            <Button Grid.Column="1" Text="Guardar" BackgroundColor="#2B0B98" TextColor="White" Clicked="OnGuardarEdicionClicked" />
+                        </Grid>
+
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+        </Grid>
+
+    </Grid>
+</ContentPage>
