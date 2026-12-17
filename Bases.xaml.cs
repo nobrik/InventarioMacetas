@@ -26,6 +26,7 @@ public partial class RegistrarBasePage : ContentPage
         TamanoPicker.ItemsSource = await _dbService.ObtenerTodosAsync<TamañoBase>();
         ColorPicker.ItemsSource = await _dbService.ObtenerTodosAsync<ColorBase>();
         MedidaPicker.ItemsSource = await _dbService.ObtenerTodosAsync<MedidaBase>();
+        MaterialPicker.ItemsSource = await _dbService.ObtenerTodosAsync<MaterialBase>();
     }
 
     private async void OnSeleccionarImagenClicked(object sender, EventArgs e)
@@ -73,9 +74,10 @@ public partial class RegistrarBasePage : ContentPage
             string.IsNullOrWhiteSpace(StockEntry.Text) ||
             TamanoPicker.SelectedItem == null ||
             ColorPicker.SelectedItem == null ||
-            MedidaPicker.SelectedItem == null)
+            MedidaPicker.SelectedItem == null ||
+            MaterialPicker.SelectedItem == null)
         {
-            await DisplayAlert("Aviso", "Completa el nombre, precio, stock, tamaño, color y medida.", "OK");
+            await DisplayAlertAsync("Aviso", "Completa el nombre, precio, stock, tamaño, color, medida y material.", "OK");
             return;
         }
 
@@ -99,16 +101,18 @@ public partial class RegistrarBasePage : ContentPage
         var tamanoSel = (TamañoBase)TamanoPicker.SelectedItem;
         var colorSel = (ColorBase)ColorPicker.SelectedItem;
         var medidaSel = (MedidaBase)MedidaPicker.SelectedItem;
+        var materialSel = (MaterialBase)MaterialPicker.SelectedItem;
 
         var basesExistentes = await _dbService.ObtenerTodosAsync<BaseMaceta>();
         bool duplicada = basesExistentes.Any(b =>
             !string.IsNullOrWhiteSpace(b.Nombre) &&
             b.Nombre.Equals(nombreLimpio, StringComparison.OrdinalIgnoreCase) &&
-            b.Id_MedidaBase == medidaSel.Id_MedidaBase);
+            b.Id_MedidaBase == medidaSel.Id_MedidaBase &&
+            b.Id_MaterialBase == materialSel.Id_MaterialBase);
 
         if (duplicada)
         {
-            await DisplayAlertAsync("Duplicado", "Ya existe una base con ese mismo nombre y medida.", "Entendido");
+            await DisplayAlertAsync("Duplicado", "Ya existe una base con ese mismo nombre, medida y material.", "Entendido");
             return;
         }
 
@@ -120,6 +124,7 @@ public partial class RegistrarBasePage : ContentPage
             Id_TamañoBase = tamanoSel.Id_TamañoBase,
             Id_ColorBase = colorSel.Id_ColorBase,
             Id_MedidaBase = medidaSel.Id_MedidaBase,
+            Id_MaterialBase = materialSel.Id_MaterialBase,
             ImagenPathBase = _rutaImagenSeleccionada
         };
 
@@ -137,6 +142,7 @@ public partial class RegistrarBasePage : ContentPage
         TamanoPicker.SelectedIndex = -1;
         ColorPicker.SelectedIndex = -1;
         MedidaPicker.SelectedIndex = -1;
+        MaterialPicker.SelectedIndex = -1;
         ImagenPrevia.Source = null;
         _rutaImagenSeleccionada = null;
     }

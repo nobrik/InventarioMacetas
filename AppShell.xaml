@@ -38,13 +38,19 @@
     </FlyoutItem>
 
     <FlyoutItem Title="Bases" Route="Bases">
-        <Tab Title="Bases" Route="Bases">
-            <ShellContent ContentTemplate="{DataTemplate local:RegistrarBasePage}" />
+
+        <Tab Title="Buscador de Bases" Route="BuscadorBases">
+            <ShellContent ContentTemplate="{DataTemplate local:BuscadorBases}" />
         </Tab>
 
         <Tab Title="Bases" Route="Bases">
             <ShellContent ContentTemplate="{DataTemplate local:RegistrarBasePage}" />
         </Tab>
+
+        <Tab Title="Categorias" Route="BasesCategorias">
+            <ShellContent ContentTemplate="{DataTemplate local:BasesCategorias}" />
+        </Tab>
+
     </FlyoutItem>
 
 

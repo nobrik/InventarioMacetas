@@ -34,7 +34,7 @@
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- Tamaño, Color y Medida desde catálogos -->
+            <!-- Tamaño y Color desde catálogos -->
             <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                     <Label Text="Tamaño:" FontAttributes="Bold" />
@@ -51,10 +51,22 @@
                 </VerticalStackLayout>
             </Grid>
 
-            <Label Text="Medida:" FontAttributes="Bold" />
-            <Picker x:Name="MedidaPicker"
-                    Title="Selecciona medida..."
-                    ItemDisplayBinding="{Binding Nombre}" />
+            <!-- Medida y Material desde catálogos -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Medida:" FontAttributes="Bold" />
+                    <Picker x:Name="MedidaPicker"
+                            Title="Selecciona medida..."
+                            ItemDisplayBinding="{Binding Nombre}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Material:" FontAttributes="Bold" />
+                    <Picker x:Name="MaterialPicker"
+                            Title="Selecciona material..."
+                            ItemDisplayBinding="{Binding Nombre}" />
+                </VerticalStackLayout>
+            </Grid>
 
             <!-- Foto opcional -->
             <Label Text="Imagen de la base (opcional):" FontAttributes="Bold" />
