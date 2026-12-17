@@ -4,41 +4,41 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:Macetas"
-    Shell.FlyoutBehavior="Disabled"
+    Shell.FlyoutBehavior="Flyout"
     Title="Mi Inventario">
 
-    <TabBar>
-
-        <Tab Title="Buscador">
-            <ShellContent
-        Title="Buscador"
-        ContentTemplate="{DataTemplate local:Buscador}"
-        Route="Buscador" />
-        </Tab>
-        
-        <Tab Title="Productos">
-            <ShellContent
-                Title="Productos"
-                ContentTemplate="{DataTemplate local:MainPage}"
-                Route="MainPage" />
-        </Tab>
-
-        <Tab Title="Categorías">
-            <ShellContent
-                Title="Categorías"
-                ContentTemplate="{DataTemplate local:Categorias}"
-                Route="Categorias" />
-        </Tab>
-
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20" Spacing="4" BackgroundColor="#2B0B98">
+            <Label Text="Inventario Macetas"
+                   TextColor="White"
+                   FontSize="20"
+                   FontAttributes="Bold" />
+            <Label Text="Gestión y catálogos"
+                   TextColor="#EDE7F6"
+                   FontSize="13" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
     
+   
 
-        <Tab Title="Subir Datos">
-            <ShellContent
-       Title="Subir Datos"
-       ContentTemplate="{DataTemplate local:SubirDatos}"
-       Route="Subir Datos" />
-        </Tab>
+    <FlyoutItem Title="Buscador" Route="Categorias">
+        <ShellContent ContentTemplate="{DataTemplate local:Buscador}" />
+    </FlyoutItem>
 
-    </TabBar>
+    <FlyoutItem Title="Productos" Route="Categorias">
+        <ShellContent ContentTemplate="{DataTemplate local:MainPage}" />
+    </FlyoutItem>
+    
+    <FlyoutItem Title="Categorias" Route="Categorias">
+        <ShellContent ContentTemplate="{DataTemplate local:Categorias}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="SubirDatos" Route="Categorias">
+        <ShellContent ContentTemplate="{DataTemplate local:SubirDatos}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Bases" Route="Categorias">
+        <ShellContent ContentTemplate="{DataTemplate local:NewPage1}" />
+    </FlyoutItem>
 
 </Shell>

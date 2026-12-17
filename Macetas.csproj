@@ -79,6 +79,9 @@
 	  <MauiXaml Update="Categorias.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="NewPage1.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="SubirDatos.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
