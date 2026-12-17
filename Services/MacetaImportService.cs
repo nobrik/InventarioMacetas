@@ -1,5 +1,5 @@
 ﻿using Macetas.Data;
-using Macetas.Models;
+using Macetas.Models.Macetas;
 using Macetas.ModelsDTO;
 using System.Text.Json;
 

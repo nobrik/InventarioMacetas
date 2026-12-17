@@ -1,5 +1,5 @@
 ﻿using SQLite;
-using Macetas.Models;
+using Macetas.Models.Macetas;
 
 namespace Macetas.Data
 {
