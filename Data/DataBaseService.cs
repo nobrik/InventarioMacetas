@@ -30,6 +30,7 @@ namespace Macetas.Data
             await _conexion.CreateTableAsync<ColorBase>();
             await _conexion.CreateTableAsync<MedidaBase>();
             await _conexion.CreateTableAsync<BaseMaceta>();
+            await _conexion.CreateTableAsync<MaterialBase>();
 
 
         }
