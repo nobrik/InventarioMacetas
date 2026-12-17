@@ -21,7 +21,7 @@ public class BaseMaceta
     public int Id_ColorBase { get; set; }
 
     [Indexed]
-    public string MedidaBase { get; set; } = string.Empty;
+    public int Id_MedidaBase { get; set; } 
 
     public string? ImagenPathBase { get; set; }
 }
