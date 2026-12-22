@@ -67,31 +67,34 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Compile Update="Bases.xaml.cs">
+	  <Compile Update="Pages\Bases\Bases.xaml.cs">
 	    <DependentUpon>Bases.xaml</DependentUpon>
 	  </Compile>
-	  <Compile Update="SubirDatos.xaml.cs">
+	  <Compile Update="Pages\Macetas\SubirDatos.xaml.cs">
 	    <DependentUpon>SubirDatos.xaml</DependentUpon>
 	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
-	  <MauiXaml Update="BasesCategorias.xaml">
+	  <MauiXaml Update="Pages\Bases\BasesCategorias.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Buscador.xaml">
+	  <MauiXaml Update="Pages\Bases\BasesSubirDatos.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="BuscadorBases.xaml">
+	  <MauiXaml Update="Pages\Macetas\Buscador.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Categorias.xaml">
+	  <MauiXaml Update="Pages\Bases\BuscadorBases.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="Bases.xaml">
+	  <MauiXaml Update="Pages\Macetas\Categorias.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
-	  <MauiXaml Update="SubirDatos.xaml">
+	  <MauiXaml Update="Pages\Bases\Bases.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Pages\Macetas\SubirDatos.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	</ItemGroup>

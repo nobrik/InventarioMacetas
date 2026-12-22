@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Macetas.BasesSubirDatos"
+             Title="Importar bases">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24"
+                             Spacing="20"
+                             VerticalOptions="Center">
+
+            <Label Text="Cargar catálogo de bases (.json)"
+                   FontSize="22"
+                   FontAttributes="Bold"
+                   TextColor="#2B0B98"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="Selecciona un archivo JSON con las bases iniciales para precargar el inventario."
+                   FontSize="14"
+                   TextColor="#666666"
+                   HorizontalTextAlignment="Center" />
+
+            <Border Padding="16"
+                    Stroke="#D1C4E9"
+                    StrokeThickness="1"
+                    BackgroundColor="#F8F7FC">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="6"
+                                     HorizontalOptions="Center">
+                    <Label x:Name="EstadoLabel"
+                           Text="Ningún archivo seleccionado"
+                           FontSize="14"
+                           FontAttributes="Italic"
+                           TextColor="#333333"
+                           HorizontalOptions="Center" />
+                    <Label x:Name="DetalleLabel"
+                           Text="Formato esperado: arreglo de bases (nombre, precio, stock, color, tamaño, medida, material)"
+                           FontSize="12"
+                           TextColor="#777777"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button x:Name="SeleccionarBtn"
+                    Text="Seleccionar archivo JSON"
+                    HeightRequest="48"
+                    CornerRadius="10"
+                    BackgroundColor="#EDE7F6"
+                    TextColor="#2B0B98"
+                    FontAttributes="Bold"
+                    Clicked="OnSeleccionarArchivoClicked" />
+
+            <Button x:Name="ImportarBtn"
+                    Text="Importar bases a inventario"
+                    HeightRequest="48"
+                    CornerRadius="10"
+                    BackgroundColor="#2B0B98"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    IsEnabled="False"
+                    Clicked="OnImportarClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

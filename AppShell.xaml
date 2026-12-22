@@ -51,6 +51,10 @@
             <ShellContent ContentTemplate="{DataTemplate local:BasesCategorias}" />
         </Tab>
 
+        <Tab Title="Subir Bases" Route="BasesSubirDatos">
+            <ShellContent ContentTemplate="{DataTemplate local:BasesSubirDatos}" />
+        </Tab>
+
     </FlyoutItem>
 
 
