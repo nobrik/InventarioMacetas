@@ -1,11 +1,11 @@
 ﻿using SQLite;
 
-namespace Macetas.Models.Figuritas;
+namespace Macetas.Models.Figuritas; 
 
-public class Diseño
+public class FiguritasMaterial
 {
     [PrimaryKey, AutoIncrement]
-    public int Id_Diseño { get; set; }
+    public int Id_Material { get; set; }
 
     [MaxLength(100)]
     public string Nombre { get; set; }
