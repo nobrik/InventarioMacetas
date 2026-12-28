@@ -91,6 +91,9 @@
 	  <MauiXaml Update="Pages\Figuritas\FiguritasCategorias.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Pages\Figuritas\SubirDatosFiguritas.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Pages\Macetas\Buscador.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

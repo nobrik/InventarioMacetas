@@ -71,6 +71,10 @@
             <ShellContent ContentTemplate="{DataTemplate local:FiguritasCategorias}" />
         </Tab>
 
+        <Tab Title="Subir Datos de Figuritas" Route="SubirDatosFiguritas">
+            <ShellContent ContentTemplate="{DataTemplate local:SubirDatosFiguritas}" />
+        </Tab>
+
     </FlyoutItem>
 
 
