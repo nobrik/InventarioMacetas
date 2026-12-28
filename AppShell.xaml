@@ -57,6 +57,26 @@
 
     </FlyoutItem>
 
+    <FlyoutItem Title="Figuritas" Route="RegistrarFiguritaPage">
+        
+        <Tab Title="Categorías de Figuritas" Route="FiguritasBuscador">
+            <ShellContent ContentTemplate="{DataTemplate local:FiguritasBuscador}" />
+        </Tab>
+        
+        <Tab Title="Buscador de Figuritas" Route="Figuritas">
+            <ShellContent ContentTemplate="{DataTemplate local:RegistrarFiguritaPage}" />
+        </Tab>
+
+        <Tab Title="Categorías de Figuritas" Route="FiguritasCategorias">
+            <ShellContent ContentTemplate="{DataTemplate local:FiguritasCategorias}" />
+        </Tab>
+
+        <Tab Title="Subir Datos de Figuritas" Route="SubirDatosFiguritas">
+            <ShellContent ContentTemplate="{DataTemplate local:SubirDatosFiguritas}" />
+        </Tab>
+
+    </FlyoutItem>
+
 
 
 </Shell>
