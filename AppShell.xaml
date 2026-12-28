@@ -58,7 +58,11 @@
     </FlyoutItem>
 
     <FlyoutItem Title="Figuritas" Route="RegistrarFiguritaPage">
-
+        
+        <Tab Title="Categorías de Figuritas" Route="FiguritasBuscador">
+            <ShellContent ContentTemplate="{DataTemplate local:FiguritasBuscador}" />
+        </Tab>
+        
         <Tab Title="Buscador de Figuritas" Route="Figuritas">
             <ShellContent ContentTemplate="{DataTemplate local:RegistrarFiguritaPage}" />
         </Tab>
