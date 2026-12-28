@@ -19,6 +19,7 @@ namespace Macetas
 
             builder.Services.AddTransient<MacetaImportService>();
             builder.Services.AddTransient<BaseImportService>();
+            builder.Services.AddTransient<FiguritaImportService>();
             builder.Services.AddTransient<SubirDatos>();
             builder.Services.AddTransient<DataBaseService>();
 #if DEBUG
